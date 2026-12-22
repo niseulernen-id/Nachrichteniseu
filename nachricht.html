@@ -1,0 +1,4162 @@
+<!-- Nachrichteniseu — berkas HTML tunggal (HTML + CSS + JS + data).
+     Gaya: portal berita sederhana (putih, garis tipis, judul serif).
+     Gambar artikel memakai tautan internet (lihat properti "gambar" pada data berita). -->
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Nachrichteniseu: berita Jerman sederhana untuk latihan membaca dan kosakata level A1, A2, dan B1 dari Niseulernen.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Nachrichteniseu — Berita Jerman Sederhana | Niseulernen</title>
+  <link rel="icon" href="https://raw.githubusercontent.com/niseulernen-id/Niseulernen/1c2932d6b6e4f62f5fc4e55e2a7c86950219d595/favicon.svg" type="image/png">
+
+  <!-- Pasang tema sebelum CSS dimuat agar tidak ada kedipan warna. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('niseulernen_tema');
+        document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+      } catch (e) { /* localStorage tidak tersedia */ }
+    })();
+  </script>
+
+  <style>
+/* =========================================================
+   Nachrichteniseu — style.css
+   Gaya portal berita: latar putih, tipis, tanpa efek neon.
+   ========================================================= */
+
+:root {
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-serif: Georgia, "Times New Roman", Times, "Noto Serif", serif;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f7f7;
+  --text: #141414;
+  --text-2: #333333;
+  --muted: #666666;
+  --border: #e0e0e0;
+  --border-hover: #b3b3b3;
+  --accent: #0b3d91;
+  --accent-2: #082d6b;
+  --accent-soft: #eef2f9;
+  --accent-ink: #ffffff;
+  --ok: #1f6b3a;
+  --ok-bg: #eaf4ee;
+  --ok-ink: #ffffff;
+  --err: #a12020;
+  --err-bg: #fbebeb;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, .12);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, .20);
+  --radius: 3px;
+  --sidebar-w: 240px;
+  --topbar-h: 66px;
+  --max-konten: 1120px;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #121212;
+  --surface: #171717;
+  --surface-2: #1f1f1f;
+  --text: #ededed;
+  --text-2: #cfcfcf;
+  --muted: #9a9a9a;
+  --border: #333333;
+  --border-hover: #565656;
+  --accent: #8ab4f8;
+  --accent-2: #aecbff;
+  --accent-soft: #1b2940;
+  --accent-ink: #0b1a33;
+  --ok: #7fd6a4;
+  --ok-bg: #173326;
+  --ok-ink: #062114;
+  --err: #ffb4ab;
+  --err-bg: #3b1c1c;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, .6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body,
+.topbar,
+.sidebar,
+.kartu,
+.kosakata,
+.kuis,
+.footer {
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+a { color: var(--accent); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.ikon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lewati {
+  position: fixed;
+  top: -80px;
+  left: 14px;
+  z-index: 200;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: top .2s;
+}
+.lewati:focus { top: 12px; }
+
+/* ---------- Header ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  background: var(--surface);
+  border-top: 3px solid var(--accent);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  padding: 8px clamp(14px, 2.4vw, 28px);
+}
+
+.header-kiri,
+.header-kanan {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.header-kanan { gap: 8px; }
+
+.ikon-tombol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-2);
+  transition: background .15s, color .15s;
+}
+.ikon-tombol:hover { background: var(--surface-2); color: var(--text); }
+.ikon-matahari { display: none; }
+html[data-theme="dark"] .ikon-bulan { display: none; }
+html[data-theme="dark"] .ikon-matahari { display: block; }
+
+.merek {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 2px 4px;
+  color: var(--text);
+  text-decoration: none;
+}
+.merek__logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.merek__logo svg, .merek__logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.merek__teks { display: flex; flex-direction: column; min-width: 0; line-height: 1.1; }
+.merek__kicker {
+  font-size: .64rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.merek__judul {
+  margin-top: 3px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.tombol-cari {
+  width: auto;
+  padding: 0 10px;
+  gap: 7px;
+  color: var(--text-2);
+}
+.tombol-cari__teks { font-size: .9rem; font-weight: 600; }
+.tombol-cari:hover { border-color: transparent; }
+
+.pilih-level {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.level-btn {
+  min-width: 40px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: .84rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  transition: background .15s, color .15s;
+}
+.level-btn:first-child { border-left: 0; }
+.level-btn:hover { color: var(--text); background: var(--surface-2); }
+.level-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tombol-kata {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+}
+.tombol-kata:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.lencana {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.nav-item.aktif .lencana,
+.tombol-kata.aktif .lencana { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Panel pencarian ---------- */
+.panel-cari {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  animation: turun .18s ease;
+}
+.panel-cari__dalam {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 3vw, 28px) 14px;
+}
+.kolom-cari {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--muted);
+  transition: border-color .15s;
+}
+.kolom-cari:focus-within { border-color: var(--accent); }
+.kolom-cari input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: .98rem;
+}
+.kolom-cari input::placeholder { color: var(--muted); opacity: 1; }
+.kolom-cari input::-webkit-search-cancel-button { display: none; }
+.hapus-cari {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+}
+.hapus-cari:hover { background: var(--surface-2); color: var(--text); }
+.hapus-cari .ikon { width: 16px; height: 16px; }
+.panel-cari__info { margin: 8px 2px 0; color: var(--muted); font-size: .8rem; }
+
+.overlay { display: none; }
+
+@keyframes turun {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* =========================================================
+   Tata letak: sidebar + konten
+   ========================================================= */
+
+.tata-letak {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-height: calc(100vh - var(--topbar-h) - 140px);
+  margin: 0 auto;
+}
+
+.sidebar {
+  position: sticky;
+  top: var(--topbar-h);
+  flex: 0 0 var(--sidebar-w);
+  width: var(--sidebar-w);
+  height: calc(100vh - var(--topbar-h));
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+  background: var(--bg);
+  transition: flex-basis .28s ease, width .28s ease;
+}
+.tata-letak.sidebar-ciut { --sidebar-w: 0px; }
+.tata-letak.sidebar-ciut .sidebar { border-right-width: 0; }
+.tata-letak.sidebar-ciut .sidebar__dalam { opacity: 0; pointer-events: none; }
+
+.sidebar__dalam {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 240px;
+  height: 100%;
+  padding: 20px 14px 22px;
+  overflow-y: auto;
+  transition: opacity .15s ease;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+}
+.sidebar__dalam::-webkit-scrollbar { width: 6px; }
+.sidebar__dalam::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+.sidebar__dalam::-webkit-scrollbar-track { background: transparent; }
+.sidebar__kepala {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar__judul {
+  margin: 0;
+  color: var(--text);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.sidebar__sub { margin: 3px 0 0; color: var(--muted); font-size: .78rem; }
+.sidebar__tutup { width: 34px; height: 34px; }
+.sidebar__tutup .ikon { width: 16px; height: 16px; }
+
+.nav-kategori { display: flex; flex-direction: column; gap: 0; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+  color: var(--text-2);
+  text-decoration: none;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.nav-item.aktif { background: var(--surface-2); border-left-color: var(--accent); color: var(--text); }
+.nav-teks { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.nav-de {
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.nav-item.aktif .nav-de { font-weight: 700; }
+.nav-id { margin-top: 1px; color: var(--muted); font-size: .76rem; font-weight: 400; line-height: 1.35; }
+
+.sidebar__belajar { padding-top: 14px; border-top: 1px solid var(--border); }
+.sidebar__label {
+  margin: 0 4px 6px;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.nav-kata { padding: 8px 10px; }
+.nav-kata__ikon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.nav-kata__ikon .ikon { width: 16px; height: 16px; }
+.nav-kata .lencana { margin-left: auto; }
+.nav-kata.aktif .nav-kata__ikon { background: var(--accent); color: var(--accent-ink); }
+
+.sidebar__progres {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.progres-mini__judul {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.progres-mini__judul .ikon { width: 15px; height: 15px; color: var(--muted); }
+.progres-mini__baris {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .8rem;
+}
+.progres-mini__baris strong { color: var(--text); font-weight: 700; }
+.progres-baris {
+  height: 6px;
+  overflow: hidden;
+  background: var(--border);
+}
+.progres-baris span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width .35s ease;
+}
+
+.konten {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: clamp(22px, 2.8vw, 36px) clamp(16px, 3vw, 40px) 52px;
+  outline: none;
+}
+.katalog, .halaman-kata { width: 100%; max-width: var(--max-konten); margin: 0 auto; }
+.artikel { width: 100%; max-width: 720px; margin: 0 auto; }
+
+/* ---------- Tombol umum ---------- */
+.tombol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.tombol:hover { text-decoration: none; }
+.tombol .ikon { width: 17px; height: 17px; }
+.tombol--utama { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.tombol--utama:hover { background: var(--accent-2); border-color: var(--accent-2); color: var(--accent-ink); }
+.tombol--hantu { border-color: var(--border); background: var(--bg); color: var(--text); }
+.tombol--hantu:hover { border-color: var(--text); color: var(--text); }
+.tombol--kecil { min-height: 34px; padding: 0 12px; font-size: .82rem; }
+
+.eyebrow {
+  display: inline-block;
+  color: var(--accent);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.level-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* ---------- Memuat & galat ---------- */
+.memuat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48vh;
+  color: var(--muted);
+}
+.pemuat {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: putar .8s linear infinite;
+}
+.galat {
+  max-width: 620px;
+  margin: 40px auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.galat h1 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.5rem; }
+.galat p { margin: 0 0 14px; color: var(--text-2); }
+.galat code {
+  padding: 1px 5px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: .9em;
+}
+
+@keyframes putar { to { transform: rotate(360deg); } }
+
+/* =========================================================
+   Beranda, kepala rubrik, kartu berita, kondisi kosong
+   ========================================================= */
+
+.pembuka {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: clamp(20px, 3vw, 40px);
+  align-items: center;
+  padding: 4px 0 26px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--border);
+}
+.pembuka h1 {
+  margin: 6px 0 12px;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.pembuka h1 span { color: var(--text); }
+.pembuka__teks > p {
+  max-width: 600px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+.pembuka__aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+.progres-kartu {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.progres-kartu__atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.statistik { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.statistik__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.statistik__angka {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.statistik__label { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.progres-info { margin: 10px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.55; }
+
+/* ---------- Kepala rubrik / hasil pencarian ---------- */
+.kepala-katalog {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--text);
+}
+.kepala-katalog h1 {
+  margin: 4px 0 6px;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.kepala-katalog p { max-width: 640px; margin: 0; color: var(--muted); font-size: .97rem; line-height: 1.65; }
+.jumlah-berita {
+  flex: none;
+  color: var(--muted);
+  font-size: .84rem;
+  white-space: nowrap;
+}
+.judul-bagian {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin: 0 0 18px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.judul-bagian h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+.judul-bagian span { color: var(--muted); font-size: .82rem; }
+
+/* ---------- Grid kartu berita ---------- */
+.grid-berita {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px 26px;
+}
+
+.kartu {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+}
+.kartu:hover { text-decoration: none; }
+.kartu:focus-visible { outline-offset: 3px; }
+
+.kartu__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.kartu__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.kartu__kategori { display: none; }
+.kartu__dibaca {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  background: rgba(255, 255, 255, .94);
+  color: #141414;
+  border: 1px solid rgba(0, 0, 0, .12);
+  font-size: .7rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.kartu__dibaca .ikon { width: 12px; height: 12px; stroke-width: 2.6; }
+
+.kartu__isi {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 0 0;
+}
+.aksen-garis {
+  display: block;
+  width: 30px;
+  height: 3px;
+  margin-bottom: 10px;
+  background: var(--accent);
+}
+.kartu__judul {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -.005em;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+.kartu:hover .kartu__judul { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.kartu__ringkasan {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: .96rem;
+  line-height: 1.65;
+}
+.kartu__kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.4;
+}
+.kartu__kaki time,
+.kartu__kaki span { display: inline-flex; align-items: center; gap: 4px; }
+.kartu__kaki .ikon { width: 13px; height: 13px; }
+.kartu__baca { margin-left: auto; color: var(--accent); font-weight: 600; }
+
+/* ---------- Kondisi kosong ---------- */
+.kosong {
+  max-width: 620px;
+  margin: 8px auto 0;
+  padding: 36px 20px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+.kosong__ikon { display: none; }
+.kosong h2 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 1.35rem; line-height: 1.25; }
+.kosong p { max-width: 450px; margin: 0 auto 18px; color: var(--muted); font-size: .95rem; line-height: 1.7; }
+.kosong code { padding: 1px 5px; background: var(--surface-2); color: var(--text); font-size: .9em; }
+
+.media-gagal {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  background: var(--surface-2);
+}
+.media-gagal img { display: none; }
+.media-gagal::after {
+  content: "Gambar tidak tersedia";
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+/* =========================================================
+   Halaman artikel: kepala, gambar, pemutar suara, teks
+   ========================================================= */
+
+.remah {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.remah a { color: var(--muted); text-decoration: none; }
+.remah a:hover { color: var(--accent); text-decoration: underline; }
+.remah__pisah { color: var(--border-hover); }
+
+.artikel__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.artikel__meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.artikel__meta .ikon { width: 14px; height: 14px; }
+.chip-kategori {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.chip-kategori:hover { text-decoration: underline; }
+.status-baca {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ok);
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.status-baca .ikon { width: 13px; height: 13px; stroke-width: 2.6; }
+
+.artikel__judul {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.artikel__petunjuk {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .85rem;
+  line-height: 1.55;
+}
+.artikel__petunjuk .ikon { width: 16px; height: 16px; margin-top: 2px; }
+
+/* Kata yang dapat diklik */
+.kata {
+  display: inline;
+  margin: 0;
+  padding: 0 .03em;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background .12s, color .12s;
+}
+.kata:hover { background: var(--accent-soft); color: var(--accent); }
+.kata--aktif,
+.kata--aktif:hover { background: var(--accent); color: var(--accent-ink); }
+
+.artikel__gambar {
+  margin: 0 0 6px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.artikel__gambar img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.artikel__gambar.media-gagal { min-height: 200px; }
+.artikel__gambar.media-gagal img { aspect-ratio: auto; }
+
+/* ---------- Pemutar suara ---------- */
+.pemutar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 14px 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.pemutar__info { display: flex; align-items: center; gap: 9px; flex: 1 1 160px; min-width: 0; }
+.pemutar__ikon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.pemutar__ikon .ikon { width: 17px; height: 17px; }
+.pemutar__info strong { display: block; color: var(--text); font-size: .9rem; line-height: 1.3; }
+.pemutar__info small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.pemutar__aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pemutar__status {
+  display: flex;
+  align-items: center;
+  flex-basis: 100%;
+  gap: 6px;
+  min-height: 18px;
+  margin: 0;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.pemutar__status.sedang::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: denyut 1s ease-in-out infinite;
+}
+.tombol--suara {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: .82rem;
+  font-weight: 600;
+  gap: 5px;
+}
+.tombol--suara .ikon { width: 15px; height: 15px; }
+.tombol--suara:hover { border-color: var(--text); }
+.tombol--suara.sedang-bicara { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.tombol--stop {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--err);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--err);
+  font-size: .82rem;
+  font-weight: 600;
+  gap: 5px;
+}
+.tombol--stop .ikon { width: 14px; height: 14px; }
+.kecepatan {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+.kecepatan button {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 600;
+  transition: background .15s, color .15s;
+}
+.kecepatan button:first-child { border-left: 0; }
+.kecepatan button:hover { color: var(--text); }
+.kecepatan button.aktif { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- Terjemahan (satu tombol untuk seluruh artikel) ---------- */
+.terjemahan-baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.tombol-terjemahan {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.tombol-terjemahan .ikon { width: 16px; height: 16px; }
+.tombol-terjemahan:hover { border-color: var(--text); }
+.tombol-terjemahan.aktif { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.terjemahan-baris__info { color: var(--muted); font-size: .8rem; }
+
+/* ---------- Isi artikel ---------- */
+.artikel__isi { margin-top: 2px; }
+.paragraf { margin-bottom: 22px; }
+.paragraf__de {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.08rem, 1.45vw, 1.2rem);
+  font-weight: 400;
+  line-height: 1.82;
+}
+.paragraf__de .kata:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.paragraf__de .kata--aktif:hover { text-decoration: none; color: var(--accent-ink); }
+.paragraf__id {
+  margin: 8px 0 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid var(--border-hover);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: .95rem;
+  line-height: 1.7;
+  animation: muncul .18s ease;
+}
+
+@keyframes muncul {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes denyut {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+
+/* =========================================================
+   Kotak kosakata, kuis, kaki artikel
+   ========================================================= */
+
+.kosakata,
+.kuis {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.kosakata__kepala,
+.kuis__kepala {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.kosakata__kepala h2,
+.kuis__kepala h2 {
+  margin: 2px 0 3px;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.kosakata__kepala p,
+.kuis__kepala p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.55; }
+.kosakata__ikon { display: none; }
+.kosakata__daftar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kosakata__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 10px 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  transition: border-color .15s;
+}
+.kosakata__item:hover { border-color: var(--border-hover); }
+.kosakata__teks { display: flex; flex-direction: column; min-width: 0; }
+.kosakata__de { color: var(--text); font-size: .96rem; font-weight: 700; line-height: 1.35; }
+.kosakata__id { color: var(--muted); font-size: .83rem; line-height: 1.45; }
+
+.tombol-simpan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.tombol-simpan .ikon { width: 14px; height: 14px; }
+.tombol-simpan:hover { border-color: var(--text); color: var(--text); }
+.tombol-simpan.tersimpan { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.tombol-simpan.tersimpan .ikon { fill: currentColor; }
+
+/* ---------- Kuis ---------- */
+.kuis__skor {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.kuis__daftar { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.soal { padding: 0; }
+.soal__tanya {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 9px;
+  color: var(--text);
+  font-size: .98rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.soal__nomor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: .76rem;
+  font-weight: 700;
+}
+.soal__pilihan { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.pilihan {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: .92rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.pilihan:hover:not(:disabled) { border-color: var(--text); background: var(--surface-2); }
+.pilihan:disabled { cursor: default; opacity: 1; }
+.pilihan__huruf {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 700;
+  transition: background .15s, color .15s;
+}
+.pilihan:hover:not(:disabled) .pilihan__huruf { border-color: var(--text); color: var(--text); }
+.pilihan--salah { border-color: var(--err); background: var(--err-bg); }
+.pilihan--salah .pilihan__huruf { border-color: var(--err); background: var(--err); color: #ffffff; }
+.pilihan--benar { border-color: var(--ok); background: var(--ok-bg); }
+.pilihan--benar .pilihan__huruf { border-color: var(--ok); background: var(--ok); color: var(--ok-ink); }
+.soal__umpan { min-height: 1.2em; margin: 7px 2px 0; font-size: .85rem; font-weight: 600; line-height: 1.45; }
+.soal__umpan--benar { color: var(--ok); }
+.soal__umpan--salah { color: var(--err); }
+
+.kuis__kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.kuis__selesai {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--ok);
+  border-radius: var(--radius);
+  background: var(--ok-bg);
+  color: var(--text);
+  font-size: .88rem;
+  line-height: 1.5;
+}
+.kuis__selesai strong { color: var(--ok); }
+.kuis__selesai .ikon { width: 16px; height: 16px; color: var(--ok); }
+
+/* ---------- Kaki artikel ---------- */
+.artikel__kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+@keyframes goyang {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-3px); }
+}
+.soal--goyang { animation: goyang .3s ease; }
+
+/* =========================================================
+   Halaman Meine Wörter, tooltip kata, toast, footer
+   ========================================================= */
+
+.halaman-kata__kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--text);
+}
+.halaman-kata__kepala h1 {
+  margin: 4px 0 6px;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.halaman-kata__kepala p { max-width: 600px; margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.65; }
+
+.latihan {
+  margin-bottom: 28px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.latihan__atas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.latihan__nomor { flex: none; color: var(--muted); font-size: .82rem; font-weight: 600; }
+.kartu-hafalan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 190px;
+  margin-bottom: 14px;
+  padding: 22px 16px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  text-align: center;
+}
+.kartu-hafalan__label {
+  margin: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.kartu-hafalan__de {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.kartu-hafalan__meta { margin: 2px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.5; }
+.kartu-hafalan__arti {
+  margin: 12px 0 0;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.45;
+  animation: muncul .18s ease;
+}
+.kartu-hafalan__sumber { margin: 8px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.latihan__aksi { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.latihan__tips { margin: 10px 0 0; color: var(--muted); font-size: .8rem; line-height: 1.55; text-align: center; }
+
+.daftar-kata__kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.daftar-kata__kepala h2 { margin: 0; color: var(--text); font-size: .95rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.daftar-kata__kepala span { color: var(--muted); font-size: .82rem; }
+.daftar-kata__isi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kata-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.kata-item__de { color: var(--text); font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.kata-item__arti { color: var(--text-2); font-size: .9rem; line-height: 1.5; }
+.kata-item__kaki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+}
+.kata-item__sumber {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: .75rem;
+  line-height: 1.45;
+  text-decoration: none;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.kata-item__sumber:hover { color: var(--accent); text-decoration: underline; }
+.tombol-hapus {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background .15s, color .15s;
+}
+.tombol-hapus .ikon { width: 13px; height: 13px; }
+.tombol-hapus:hover { border-color: var(--err); color: var(--err); }
+
+/* ---------- Tooltip arti kata ---------- */
+.tooltip-kata {
+  position: fixed;
+  z-index: 120;
+  width: min(300px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  animation: tooltipMuncul .15s ease;
+}
+.tooltip-kata__tutup {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+}
+.tooltip-kata__tutup:hover { background: var(--surface-2); color: var(--text); }
+.tooltip-kata__tutup .ikon { width: 14px; height: 14px; }
+.tooltip-kata__label {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.tooltip-kata__kata {
+  margin: 0 28px 3px 0;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.tooltip-kata__meta { margin: 0 0 8px; color: var(--accent); font-size: .78rem; font-weight: 600; line-height: 1.45; }
+.tooltip-kata__arti { margin: 0 0 12px; color: var(--text-2); font-size: .95rem; line-height: 1.55; }
+#tooltipSimpan { width: 100%; min-height: 38px; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  z-index: 150;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #222222;
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+  font-size: .86rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity .2s, transform .2s ease;
+}
+.toast.tampil { opacity: 1; transform: translate(-50%, 0); }
+html[data-theme="dark"] .toast { background: #f2f2f2; color: #121212; }
+
+/* ---------- Footer & noscript ---------- */
+.footer {
+  padding: 20px clamp(16px, 3vw, 32px) 26px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.6;
+  text-align: center;
+}
+.footer p { margin: 2px 0; }
+.footer strong { color: var(--text); }
+
+.noscript {
+  position: fixed;
+  inset: auto 16px 16px 16px;
+  z-index: 300;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: #222222;
+  color: #ffffff;
+  box-shadow: var(--shadow-lg);
+  font-size: .9rem;
+}
+.noscript p { margin: 4px 0 0; }
+
+@keyframes tooltipMuncul {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* =========================================================
+   Responsif, sidebar HP, mode gerak minimal
+   ========================================================= */
+
+@media (max-width: 1180px) {
+  .grid-berita { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1023px) {
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: block;
+    background: rgba(0, 0, 0, .5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+  }
+  body.sidebar-buka .overlay { opacity: 1; visibility: visible; }
+  body.sidebar-buka { overflow: hidden; }
+
+  .tata-letak { display: block; }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 90;
+    width: min(84vw, 300px);
+    height: 100%;
+    flex: none;
+    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-105%);
+    transition: transform .28s ease;
+  }
+  body.sidebar-buka .sidebar { transform: translateX(0); }
+  .sidebar__dalam { width: 100%; height: 100%; padding: 18px 14px 24px; opacity: 1; pointer-events: auto; }
+  .tata-letak.sidebar-ciut .sidebar__dalam { opacity: 1; pointer-events: auto; }
+  .sidebar__kepala { padding-top: 4px; }
+  .sidebar__tutup { display: grid; }
+  .konten { padding: 22px 20px 46px; }
+}
+
+@media (max-width: 900px) {
+  .pembuka { grid-template-columns: 1fr; gap: 20px; }
+  .progres-kartu { max-width: 520px; }
+}
+
+@media (max-width: 820px) {
+  .site-header {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    min-height: 0;
+    padding: 8px 12px;
+  }
+  .header-kiri { flex: 1 1 auto; }
+  .header-kanan {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .tombol-cari { width: auto; padding: 0 10px; }
+  .tombol-cari__teks { display: inline; }
+  .tombol-kata { padding: 0 8px; }
+  .tombol-kata__teks { display: none; }
+  .merek__logo { width: 36px; height: 36px; }
+  .merek__judul { font-size: 1.14rem; }
+  .level-btn { min-width: 38px; height: 32px; padding: 0 9px; }
+  .panel-cari__dalam { padding: 10px 14px 12px; }
+}
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .konten { padding: 18px 16px 42px; }
+  .grid-berita { grid-template-columns: 1fr; gap: 24px; }
+  .pembuka { padding-top: 0; }
+  .pembuka h1 { font-size: clamp(1.6rem, 7.5vw, 2.1rem); }
+  .pembuka__aksi .tombol { flex: 1 1 auto; }
+  .kepala-katalog { margin-bottom: 20px; }
+  .kepala-katalog h1 { font-size: 1.7rem; }
+  .kartu__judul { font-size: 1.14rem; }
+  .kosakata__daftar { grid-template-columns: 1fr; }
+  .daftar-kata__isi { grid-template-columns: 1fr; }
+  .artikel__judul { font-size: clamp(1.65rem, 7vw, 2.1rem); }
+  .artikel__kaki .tombol { flex: 1 1 180px; }
+  .kuis__kepala { flex-direction: column; }
+  .kuis__kepala .kuis__skor { align-self: flex-start; }
+  .latihan__aksi .tombol { flex: 1 1 180px; }
+}
+
+@media (max-width: 640px) {
+  .tooltip-kata {
+    top: auto !important;
+    right: 12px;
+    bottom: 12px;
+    left: 12px !important;
+    width: auto;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+  .tooltip-kata__kata { font-size: 1.45rem; }
+  .toast {
+    top: calc(var(--topbar-h) + 10px);
+    bottom: auto;
+    width: calc(100vw - 32px);
+    transform: translate(-50%, -8px);
+  }
+  .toast.tampil { transform: translate(-50%, 0); }
+  .pemutar { padding: 12px; }
+  .pemutar__info { flex: 1 1 100%; }
+  .pemutar__aksi { width: 100%; }
+  .tombol--suara { flex: 1 1 auto; }
+  .kecepatan { flex: 1 1 100%; }
+  .kecepatan button { flex: 1; }
+  .paragraf__de { font-size: 1.08rem; line-height: 1.8; }
+  .statistik__angka { font-size: 1.55rem; }
+  .progres-kartu { padding: 16px; }
+  .kosakata, .kuis, .latihan { padding: 15px 14px; }
+  .kuis__kaki { flex-direction: column; align-items: stretch; }
+  .kuis__kaki .tombol { width: 100%; }
+  .kuis__selesai { flex-basis: auto; }
+  .artikel__meta { font-size: .78rem; }
+  .remah { margin-bottom: 12px; }
+  .terjemahan-baris { flex-direction: column; align-items: stretch; }
+  .tombol-terjemahan { justify-content: center; }
+}
+
+@media (max-width: 400px) {
+  .tombol-cari__teks { display: none; }
+  .tombol-cari { width: 40px; padding: 0; }
+  .merek__judul { font-size: 1.06rem; }
+  .merek__logo { width: 34px; height: 34px; }
+  .header-kiri { gap: 4px; }
+  .header-kanan { gap: 4px; }
+  .level-btn { min-width: 36px; padding: 0 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <a class="lewati" href="#konten">Lewati ke konten utama</a>
+
+  <!-- ===== Kumpulan ikon SVG (sprite) ===== -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ikon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="ikon-cari" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+      <symbol id="ikon-bookmark" viewBox="0 0 24 24"><path d="M6.5 4h11a1 1 0 0 1 1 1v15l-6.5-4.2L5.5 20V5a1 1 0 0 1 1-1z"/></symbol>
+      <symbol id="ikon-bulan" viewBox="0 0 24 24"><path d="M20.5 14.2A8.4 8.4 0 0 1 9.8 3.5a8.4 8.4 0 1 0 10.7 10.7z"/></symbol>
+      <symbol id="ikon-matahari" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></symbol>
+      <symbol id="ikon-tutup" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="ikon-panah-kiri" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+      <symbol id="ikon-panah-kanan" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="ikon-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.3 4.3 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+      <symbol id="ikon-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+      <symbol id="ikon-centang" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 6.8"/></symbol>
+      <symbol id="ikon-jam" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="ikon-buku" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2.5H20v19H6.5A2.5 2.5 0 0 1 4 19V5a2.5 2.5 0 0 1 2.5-2.5z"/></symbol>
+      <symbol id="ikon-terjemahan" viewBox="0 0 24 24"><path d="M4 5h8.5M8.2 3v2M5.5 5c.4 4 3 6.8 6 8M11 5c-.3 3-2.2 6-5.2 8M13 20l4.3-10L21.5 20M14.6 16.5h5.2"/></symbol>
+      <symbol id="ikon-sampah" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5"/></symbol>
+      <symbol id="ikon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></symbol>
+      <symbol id="ikon-hati" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.4-7.5-9.6A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.5 3c0 5.2-7.5 9.6-7.5 9.6z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ===== Header + panel pencarian ===== -->
+  <div class="topbar" id="topbar">
+    <header class="site-header">
+      <div class="header-kiri">
+        <button type="button" class="ikon-tombol" id="tombolMenu" aria-label="Buka atau tutup menu navigasi" aria-controls="sidebar" aria-expanded="true">
+          <svg class="ikon" aria-hidden="true"><use href="#ikon-menu"></use></svg>
+        </button>
+        <a class="merek" href="#/tab/startseite" data-tab-link aria-label="Nachrichteniseu, kembali ke beranda">
+          <span class="merek__logo" aria-hidden="true">
+            <!-- Maskot dumbo octopus Niseulernen -->
+            <img src="https://raw.githubusercontent.com/niseulernen-id/Niseulernen/1c2932d6b6e4f62f5fc4e55e2a7c86950219d595/favicon.svg" alt="Logo Niseulernen">
+          </span>
+          <span class="merek__teks">
+            <span class="merek__kicker">Niseulernen</span>
+            <span class="merek__judul">Nachrichteniseu</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="header-kanan">
+        <button type="button" class="ikon-tombol tombol-cari" id="tombolCari" aria-label="Cari berita" aria-controls="panelCari" aria-expanded="false">
+          <svg class="ikon" aria-hidden="true"><use href="#ikon-cari"></use></svg>
+          <span class="tombol-cari__teks">Cari</span>
+        </button>
+
+        <div class="pilih-level" role="group" aria-label="Pilih level teks bahasa Jerman">
+          <button type="button" class="level-btn" data-level="A1" aria-pressed="true" title="Teks A1: kalimat sangat pendek, hanya Präsens">A1</button>
+          <button type="button" class="level-btn" data-level="A2" aria-pressed="false" title="Teks A2: kalimat lebih panjang, boleh Perfekt">A2</button>
+          <button type="button" class="level-btn" data-level="B1" aria-pressed="false" title="Teks B1: kalimat lebih kompleks, berbagai kala, kosakata lebih luas">B1</button>
+        </div>
+
+        <a class="tombol-kata" href="#/woerter" aria-label="Meine Wörter, buka kosakata tersimpan">
+          <svg class="ikon" aria-hidden="true"><use href="#ikon-bookmark"></use></svg>
+          <span class="tombol-kata__teks">Meine Wörter</span>
+          <span class="lencana" data-badge-kata>0</span>
+        </a>
+
+        <button type="button" class="ikon-tombol" id="tombolTema" aria-label="Ganti ke mode gelap" title="Mode gelap">
+          <svg class="ikon ikon-bulan" aria-hidden="true"><use href="#ikon-bulan"></use></svg>
+          <svg class="ikon ikon-matahari" aria-hidden="true"><use href="#ikon-matahari"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="panel-cari" id="panelCari" hidden>
+      <div class="panel-cari__dalam">
+        <div class="kolom-cari">
+          <svg class="ikon" aria-hidden="true"><use href="#ikon-cari"></use></svg>
+          <input id="inputCari" type="search" placeholder="Cari judul, topik, atau kata Jerman…" aria-label="Cari berita" autocomplete="off" spellcheck="false">
+          <button type="button" class="hapus-cari" id="hapusCari" aria-label="Hapus pencarian" hidden>
+            <svg class="ikon" aria-hidden="true"><use href="#ikon-tutup"></use></svg>
+          </button>
+        </div>
+        <p class="panel-cari__info">Pencarian mencakup semua kategori. Tekan Esc untuk menutup.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay gelap untuk sidebar di HP -->
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <!-- ===== Tata letak: sidebar + konten ===== -->
+  <div class="tata-letak" id="appShell">
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi kategori berita">
+      <div class="sidebar__dalam">
+        <div class="sidebar__kepala">
+          <div>
+            <p class="sidebar__judul">Rubrik</p>
+            <p class="sidebar__sub">Pilih kategori berita</p>
+          </div>
+          <button type="button" class="ikon-tombol sidebar__tutup" id="tutupSidebar" aria-label="Tutup menu">
+            <svg class="ikon" aria-hidden="true"><use href="#ikon-tutup"></use></svg>
+          </button>
+        </div>
+
+        <nav class="nav-kategori" id="navKategori" aria-label="Kategori berita"></nav>
+
+        <div class="sidebar__belajar">
+          <p class="sidebar__label">Belajar</p>
+          <a class="nav-item nav-kata" href="#/woerter" id="navWoerter">
+            <span class="nav-kata__ikon" aria-hidden="true"><svg class="ikon"><use href="#ikon-bookmark"></use></svg></span>
+            <span class="nav-teks">
+              <span class="nav-de">Meine Wörter</span>
+              <span class="nav-id">Kosakata tersimpan</span>
+            </span>
+            <span class="lencana" data-badge-kata>0</span>
+          </a>
+        </div>
+
+        <div class="sidebar__progres" id="sidebarProgres" aria-label="Ringkasan progres belajar"></div>
+      </div>
+    </aside>
+
+    <main class="konten" id="konten" tabindex="-1">
+      <div class="memuat" role="status">
+        <span class="pemuat" aria-hidden="true"></span>
+        <p>Memuat berita…</p>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Niseulernen</strong> · Nachrichteniseu</p>
+    <p>Berita contoh untuk latihan membaca bahasa Jerman level A1–B1. Dibuat untuk belajar, bukan berita sungguhan.</p>
+  </footer>
+
+  <!-- ===== Tooltip arti kata ===== -->
+  <div class="tooltip-kata" id="tooltipKata" role="tooltip" hidden>
+    <button type="button" class="tooltip-kata__tutup" id="tutupTooltip" aria-label="Tutup arti kata">
+      <svg class="ikon" aria-hidden="true"><use href="#ikon-tutup"></use></svg>
+    </button>
+    <p class="tooltip-kata__label">Arti kata</p>
+    <p class="tooltip-kata__kata" id="tooltipKataJudul"></p>
+    <p class="tooltip-kata__meta" id="tooltipKataMeta"></p>
+    <p class="tooltip-kata__arti" id="tooltipKataArti"></p>
+    <button type="button" class="tombol-simpan" id="tooltipSimpan" data-simpan-key="">
+      <svg class="ikon" aria-hidden="true"><use href="#ikon-bookmark"></use></svg>
+      <span class="tombol-simpan__teks">Simpan kata</span>
+    </button>
+  </div>
+
+  <!-- Pesan singkat (notifikasi) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">
+      <strong>JavaScript diperlukan.</strong>
+      <p>Nachrichteniseu memerlukan JavaScript untuk memuat berita, membuka artikel, dan menjalankan fitur belajar.</p>
+    </div>
+  </noscript>
+<script>
+/* Data berita. Setiap artikel satu baris.
+   - "gambar": alamat gambar di internet. Ganti tautannya untuk mengganti gambar artikel.
+   - "teks_a1", "teks_a2", "teks_b1": teks Jerman per level. Pisahkan paragraf dengan baris kosong (\n\n).
+   - "terjemahan_id": terjemahan bahasa Indonesia per paragraf (dipakai untuk semua level). */
+window.__BERITA_DATA__ = [
+{"id":"politik-schulgesetz","kategori":"politik","judul":"Der Bundestag berät über ein neues Schulgesetz","gambar":"https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-18","teks_a1":"Der Bundestag spricht über ein neues Gesetz. Das Gesetz hilft Schulen und Schülern.\n\nSchulen bekommen mehr Geld für Bücher. Auch Lehrer brauchen neue Computer.\n\nDie Politiker diskutieren noch lange. Die Entscheidung kommt nächste Woche.","teks_a2":"Der Bundestag hat am Mittwoch über ein neues Schulgesetz diskutiert. Das Gesetz soll Schulen und Schüler besser unterstützen, weil viele Schulen zu wenig Geld haben.\n\nNach dem Plan bekommen Schulen mehr Geld für Bücher und Computer. Außerdem hat die Regierung gesagt, dass Lehrer neue Fortbildungen machen können.\n\nDie Politiker haben noch nicht entschieden. Sie treffen die Entscheidung nächste Woche, aber viele Parteien sind schon optimistisch.","teks_b1":"Der Bundestag hat am Mittwoch in erster Lesung über ein neues Schulgesetz beraten. Das Gesetz soll Schulen und Schüler besser unterstützen, weil vor allem Schulen in benachteiligten Regionen seit Jahren zu wenig Geld haben.\n\nNach dem Plan sollen die Schulen mehr Geld für Bücher und Computer erhalten. Außerdem kündigte die Regierung an, dass Lehrkräfte künftig an neuen Fortbildungen teilnehmen können, die vom Bund finanziert werden.\n\nEine endgültige Entscheidung haben die Politiker noch nicht getroffen. Sie wollen nächste Woche abstimmen; viele Parteien zeigen sich jedoch schon optimistisch, dass das Gesetz eine Mehrheit bekommt.","terjemahan_id":["Majelis rendah Jerman (Bundestag) membahas undang-undang sekolah yang baru pada hari Rabu. Undang-undang itu harus lebih mendukung sekolah dan siswa, karena banyak sekolah kekurangan uang.","Menurut rencana, sekolah mendapat lebih banyak uang untuk buku dan komputer. Selain itu, pemerintah mengatakan bahwa guru dapat mengikuti pelatihan lanjutan yang baru.","Para politisi belum memutuskan. Mereka mengambil keputusan minggu depan, tetapi banyak partai sudah optimis."],"kosakata":[{"de":"Gesetz","artikel":"das","id":"undang-undang"},{"de":"Bundestag","artikel":"der","id":"parlemen Jerman"},{"de":"Schule","artikel":"die","id":"sekolah"},{"de":"Entscheidung","artikel":"die","id":"keputusan"},{"de":"Lehrer","artikel":"der","id":"guru"},{"de":"Regierung","artikel":"die","id":"pemerintah"},{"de":"diskutieren","artikel":"","id":"berdiskusi"},{"de":"unterstützen","artikel":"","id":"mendukung"}],"kuis":[{"tanya":"Was macht der Bundestag?","pilihan":["Er öffnet ein neues Museum.","Er diskutiert ein neues Schulgesetz.","Er wählt einen neuen Lehrer.","Er baut einen Bahnhof."],"jawaban":1},{"tanya":"Wofür brauchen die Schulen mehr Geld?","pilihan":["Für Urlaubsreisen.","Für neue Fußbälle.","Für Bücher und Computer.","Für Konzertkarten."],"jawaban":2},{"tanya":"Wann kommt die Entscheidung?","pilihan":["Nächste Woche.","Schon heute.","Im nächsten Jahr.","Nie."],"jawaban":0}]},
+{"id":"politik-wahl","kategori":"politik","judul":"Junge Menschen gehen zum ersten Mal wählen","gambar":"https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-16","teks_a1":"Am Sonntag ist ein wichtiger Wahltag. Viele junge Menschen gehen zum ersten Mal wählen.\n\nSie möchten ihre Zukunft mitgestalten. Die Schulen informieren über die Wahl.\n\nAlle Bürger können ihre Stimme abgeben. Das Ergebnis kommt am Abend.","teks_a2":"Am Sonntag hat Deutschland eine wichtige Wahl. Viele junge Menschen dürfen zum ersten Mal ihre Stimme abgeben, weil sie jetzt 18 Jahre alt sind.\n\nDie Schulen haben die Jugendlichen über die Wahl informiert. Viele Schüler möchten ihre Zukunft mitgestalten und haben deshalb mit Politikern gesprochen.\n\nDas Ergebnis kommt am Sonntagabend. Viele Familien warten gespannt vor dem Fernseher, aber manche feiern auch einfach mit Freunden.","teks_b1":"Am Sonntag findet in Deutschland eine wichtige Wahl statt. Zum ersten Mal dürfen auch viele junge Menschen ihre Stimme abgeben, weil sie in diesem Jahr volljährig geworden sind.\n\nIm Unterricht haben die Schulen die Jugendlichen über die Wahl informiert. Viele Schülerinnen und Schüler möchten ihre Zukunft mitgestalten und haben deshalb in den vergangenen Wochen mit Politikern gesprochen.\n\nDas Ergebnis wird am Sonntagabend erwartet. Während viele Familien gespannt vor dem Fernseher sitzen, feiern andere einfach mit ihren Freunden – unabhängig davon, wie die Wahl ausgeht.","terjemahan_id":["Hari Minggu Jerman mengadakan pemilihan penting. Banyak orang muda boleh memberikan suaranya untuk pertama kali karena mereka sekarang berusia 18 tahun.","Sekolah-sekolah telah memberi informasi tentang pemilihan kepada para remaja. Banyak siswa ingin ikut membentuk masa depan mereka dan karena itu berbicara dengan para politisi.","Hasilnya diumumkan pada Minggu malam. Banyak keluarga menunggu dengan tegang di depan televisi, tetapi sebagian orang juga sekadar merayakan bersama teman."],"kosakata":[{"de":"Wahl","artikel":"die","id":"pemilihan"},{"de":"Stimme","artikel":"die","id":"suara"},{"de":"Zukunft","artikel":"die","id":"masa depan"},{"de":"Bürger","artikel":"der","id":"warga negara"},{"de":"Ergebnis","artikel":"das","id":"hasil"},{"de":"wählen","artikel":"","id":"memilih"},{"de":"informieren","artikel":"","id":"memberi informasi"},{"de":"mitgestalten","artikel":"","id":"ikut membentuk"}],"kuis":[{"tanya":"Wann ist der Wahltag?","pilihan":["Am Montag.","Am Sonntag.","Am Samstag.","Am Freitag."],"jawaban":1},{"tanya":"Warum dürfen viele junge Menschen zum ersten Mal wählen?","pilihan":["Weil sie 18 Jahre alt sind.","Weil sie in der Schule sind.","Weil sie zu Hause bleiben.","Weil sie kein Fernsehen haben."],"jawaban":0},{"tanya":"Was machen viele Familien am Sonntagabend?","pilihan":["Sie gehen ins Schwimmbad.","Sie kaufen neue Autos.","Sie warten auf das Ergebnis.","Sie schlafen schon."],"jawaban":2}]},
+{"id":"gesellschaft-cafe","kategori":"gesellschaft","judul":"Ein Café für alle Generationen","gambar":"https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-19","teks_a1":"In Leipzig öffnet ein besonderes Café. Dort treffen sich alte und junge Leute.\n\nSie trinken Kaffee und sprechen miteinander. Freiwillige helfen beim Kochen und Servieren.\n\nDas Café kostet keinen Eintritt. Viele Nachbarn finden die Idee toll.","teks_a2":"In Leipzig hat ein besonderes Café eröffnet. Dort können alte und junge Menschen zusammenkommen, weil viele Nachbarn sich bisher nicht kannten.\n\nFreiwillige haben beim Kochen und Servieren geholfen. Das Café kostet keinen Eintritt, aber Spenden sind willkommen.\n\nViele Nachbarn finden die Idee toll und wollen regelmäßig kommen. Einige möchten dort auch ihre eigenen Rezepte ausprobieren, weil sie gern kochen.","teks_b1":"In Leipzig ist ein besonderes Café eröffnet worden, in dem sich alte und junge Menschen begegnen können. Die Idee entstand, weil viele Nachbarn einander bisher nicht kannten.\n\nFreiwillige haben beim Kochen und Servieren geholfen. Für den Besuch muss man keinen Eintritt bezahlen, Spenden sind aber willkommen, damit das Café auch weiterhin geöffnet bleiben kann.\n\nViele Nachbarn finden das Angebot toll und wollen regelmäßig vorbeikommen. Einige haben außerdem vorgeschlagen, dort ihre eigenen Rezepte auszuprobieren, weil sie gern kochen.","terjemahan_id":["Di Leipzig telah dibuka sebuah kafe istimewa. Di sana orang tua dan orang muda dapat berkumpul karena banyak tetangga yang sebelumnya belum saling mengenal.","Para relawan telah membantu memasak dan menyajikan. Kafe ini tidak memungut biaya masuk, tetapi sumbangan sangat diterima.","Banyak tetangga menganggap idenya bagus dan ingin datang secara rutin. Sebagian ingin mencoba resep mereka sendiri di sana karena mereka senang memasak."],"kosakata":[{"de":"Café","artikel":"das","id":"kafe"},{"de":"Generation","artikel":"die","id":"generasi"},{"de":"Nachbar","artikel":"der","id":"tetangga"},{"de":"Eintritt","artikel":"der","id":"biaya masuk"},{"de":"Spende","artikel":"die","id":"sumbangan"},{"de":"Rezept","artikel":"das","id":"resep"},{"de":"servieren","artikel":"","id":"menyajikan"},{"de":"miteinander","artikel":"","id":"satu sama lain"}],"kuis":[{"tanya":"Wo öffnet das Café?","pilihan":["In Berlin.","In Leipzig.","In Hamburg.","In München."],"jawaban":1},{"tanya":"Was kostet das Café?","pilihan":["Einen Euro.","Fünf Euro.","Keinen Eintritt.","Zehn Euro."],"jawaban":2},{"tanya":"Wer hilft beim Kochen und Servieren?","pilihan":["Freiwillige.","Nur der Bürgermeister.","Die Polizei.","Niemand."],"jawaban":0}]},
+{"id":"gesellschaft-schulwald","kategori":"gesellschaft","judul":"Schüler pflanzen einen Wald für die Zukunft","gambar":"https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-14","teks_a1":"Die Schüler einer Schule pflanzen Bäume. Der neue Wald liegt hinter dem Schulhof.\n\nJeder Baum bekommt einen kleinen Namen. Die Kinder lernen viel über die Natur.\n\nIm Sommer sitzen sie im Schatten. Das Projekt macht allen großen Spaß.","teks_a2":"Die Schüler einer Gesamtschule haben in dieser Woche viele junge Bäume gepflanzt. Der neue Wald liegt hinter dem Schulhof und soll in einigen Jahren Schatten spenden.\n\nJeder Baum hat einen kleinen Namen bekommen. Die Kinder haben viel über die Natur gelernt, weil sie auch etwas über Vögel und Insekten gesprochen haben.\n\nIm Sommer wollen die Klassen im Wald sitzen und dort Unterricht machen. Das Projekt macht allen großen Spaß, aber die Arbeit war manchmal ganz schön anstrengend.","teks_b1":"Schülerinnen und Schüler einer Gesamtschule haben in dieser Woche zahlreiche junge Bäume gepflanzt. Der neue Wald entsteht hinter dem Schulhof und soll in einigen Jahren Schatten bieten.\n\nJeder Baum hat einen kleinen Namen bekommen. Die Kinder haben dabei viel über die Natur gelernt, weil sie im Unterricht auch über Vögel und Insekten gesprochen haben.\n\nIm Sommer wollen die Klassen im Wald sitzen und dort Unterricht machen. Das Projekt macht allen großen Spaß, obwohl die Arbeit manchmal ganz schön anstrengend war.","terjemahan_id":["Para siswa sebuah sekolah menengah telah menanam banyak pohon muda minggu ini. Hutan baru itu terletak di belakang halaman sekolah dan nanti diharapkan memberi keteduhan dalam beberapa tahun.","Setiap pohon mendapat nama kecil. Anak-anak telah belajar banyak tentang alam karena mereka juga berbicara tentang burung dan serangga.","Pada musim panas, kelas-kelas ingin duduk di hutan dan belajar di sana. Proyek ini sangat menyenangkan bagi semua, tetapi pekerjaannya kadang cukup melelahkan."],"kosakata":[{"de":"Schule","artikel":"die","id":"sekolah"},{"de":"Baum","artikel":"der","id":"pohon"},{"de":"Natur","artikel":"die","id":"alam"},{"de":"Schatten","artikel":"der","id":"keteduhan; bayangan"},{"de":"Schulhof","artikel":"der","id":"halaman sekolah"},{"de":"Projekt","artikel":"das","id":"proyek"},{"de":"Spaß","artikel":"der","id":"kesenangan"},{"de":"pflanzen","artikel":"","id":"menanam"}],"kuis":[{"tanya":"Was machen die Schüler?","pilihan":["Sie pflanzen Bäume.","Sie kaufen Fahrräder.","Sie malen ein Bild.","Sie bauen ein Haus."],"jawaban":0},{"tanya":"Wo liegt der neue Wald?","pilihan":["Vor dem Rathaus.","Hinter dem Schulhof.","Im Stadtpark.","Neben dem Bahnhof."],"jawaban":1},{"tanya":"Was machen die Kinder im Sommer?","pilihan":["Sie schlafen im Wald.","Sie fahren ans Meer.","Sie sitzen im Schatten.","Sie verkaufen Bäume."],"jawaban":2}]},
+{"id":"wirtschaft-dorfladen","kategori":"wirtschaft","judul":"Ein kleiner Laden bringt Leben ins Dorf","gambar":"https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-17","teks_a1":"Im Dorf gibt es wieder einen kleinen Laden. Die Menschen kaufen dort Brot und Milch.\n\nSonst fahren sie weit in die Stadt. Der Laden gehört jetzt den Dorfbewohnern.\n\nJunge Leute arbeiten dort mit. Das Dorf ist sehr stolz darauf.","teks_a2":"In einem kleinen Dorf in Bayern hat ein Laden wieder geöffnet. Die Menschen haben lange auf diesen Moment gewartet, weil sie sonst weit in die Stadt fahren mussten.\n\nDer Laden gehört jetzt den Dorfbewohnern gemeinsam. Viele von ihnen haben Geld gesammelt und den Raum renoviert, damit alle wieder vor Ort einkaufen können.\n\nAuch junge Leute arbeiten im Laden mit. Das Dorf ist sehr stolz auf das Projekt, denn der Laden bringt nicht nur Brot und Milch, sondern auch Gespräche zurück.","teks_b1":"In einem kleinen Dorf in Bayern ist wieder ein Laden geöffnet worden. Die Bewohner hatten lange auf diesen Moment gewartet, weil sie bisher weit in die Stadt fahren mussten.\n\nDer Laden gehört jetzt gemeinschaftlich den Dorfbewohnern. Viele von ihnen haben Geld gesammelt und die Räume renoviert, damit alle wieder vor Ort einkaufen können.\n\nAuch junge Leute arbeiten im Laden mit. Das Dorf ist stolz auf das Projekt, denn der Laden bringt nicht nur Brot und Milch zurück, sondern auch Gespräche.","terjemahan_id":["Di sebuah desa kecil di Bavaria, sebuah toko telah dibuka kembali. Warga telah lama menunggu momen ini karena selama ini mereka harus pergi jauh ke kota.","Toko itu sekarang dimiliki bersama oleh warga desa. Banyak dari mereka mengumpulkan uang dan merenovasi ruangannya agar semua orang bisa berbelanja lagi di tempat.","Orang-orang muda juga ikut bekerja di toko. Desa sangat bangga pada proyek ini karena toko itu tidak hanya menghadirkan kembali roti dan susu, tetapi juga percakapan."],"kosakata":[{"de":"Dorf","artikel":"das","id":"desa"},{"de":"Laden","artikel":"der","id":"toko"},{"de":"Milch","artikel":"die","id":"susu"},{"de":"Dorfbewohner","artikel":"der","id":"warga desa"},{"de":"Projekt","artikel":"das","id":"proyek"},{"de":"einkaufen","artikel":"","id":"berbelanja"},{"de":"renovieren","artikel":"","id":"merenovasi"},{"de":"stolz","artikel":"","id":"bangga"}],"kuis":[{"tanya":"Was kann man im Dorfladen kaufen?","pilihan":["Brot und Milch.","Autos und Fahrräder.","Computer und Handys.","Bücher und Schuhe."],"jawaban":0},{"tanya":"Wem gehört der Laden jetzt?","pilihan":["Einem großen Konzern.","Der Stadt München.","Den Dorfbewohnern gemeinsam.","Einem Fußballverein."],"jawaban":2},{"tanya":"Warum ist das Dorf stolz?","pilihan":["Weil der Laden das Leben im Dorf bereichert.","Weil es eine neue Autobahn gibt.","Weil alle weggezogen sind.","Weil der Laden sehr teuer ist."],"jawaban":0}]},
+{"id":"wirtschaft-bahnticket","kategori":"wirtschaft","judul":"Eine Firma schenkt ihren Mitarbeitern ein Bahnticket","gambar":"https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-15","teks_a1":"Eine Kölner Firma zahlt ihren Mitarbeitern ein Bahnticket. Die Mitarbeiter fahren mit dem Zug zur Arbeit.\n\nSo sparen sie Geld und schützen die Umwelt. Viele Parkplätze bleiben jetzt leer.\n\nDie Firma findet die Idee sehr gut. Andere Firmen fragen schon nach dem Plan.","teks_a2":"Eine Firma aus Köln hat ihren Mitarbeitern ein Bahnticket geschenkt. Seitdem fahren viele von ihnen mit dem Zug zur Arbeit und lassen ihr Auto zu Hause stehen.\n\nSo sparen die Beschäftigten Geld und schützen gleichzeitig die Umwelt. Auf dem Firmenparkplatz sind deshalb viele Plätze leer geblieben.\n\nDie Geschäftsführung findet die Idee sehr gut. Andere Firmen haben schon nach dem Plan gefragt, weil sie das Modell vielleicht auch ausprobieren wollen.","teks_b1":"Eine Firma aus Köln hat ihren Beschäftigten ein Bahnticket geschenkt. Seitdem fahren viele von ihnen mit dem Zug zur Arbeit und lassen ihr Auto zu Hause stehen.\n\nAuf diese Weise sparen die Mitarbeiter Geld und schützen gleichzeitig die Umwelt. Auf dem Firmenparkplatz sind deshalb viele Plätze leer geblieben.\n\nDie Geschäftsführung hält die Idee für sehr gut. Andere Firmen haben bereits nachgefragt, weil sie das Modell möglicherweise auch testen wollen.","terjemahan_id":["Sebuah perusahaan dari Köln menghadiahi karyawannya tiket kereta api. Sejak itu banyak dari mereka pergi bekerja dengan kereta dan membiarkan mobilnya di rumah.","Dengan begitu para karyawan menghemat uang sekaligus melindungi lingkungan. Karena itu banyak tempat di parkiran perusahaan menjadi kosong.","Manajemen sangat menyukai ide ini. Perusahaan lain sudah menanyakan rencananya karena mereka mungkin juga ingin mencoba model ini."],"kosakata":[{"de":"Firma","artikel":"die","id":"perusahaan"},{"de":"Mitarbeiter","artikel":"der","id":"karyawan"},{"de":"Ticket","artikel":"das","id":"tiket"},{"de":"Umwelt","artikel":"die","id":"lingkungan"},{"de":"Parkplatz","artikel":"der","id":"tempat parkir"},{"de":"Idee","artikel":"die","id":"ide"},{"de":"sparen","artikel":"","id":"menghemat"},{"de":"schützen","artikel":"","id":"melindungi"}],"kuis":[{"tanya":"Was schenkt die Firma ihren Mitarbeitern?","pilihan":["Ein Fahrrad.","Ein Bahnticket.","Ein neues Auto.","Einen Fernseher."],"jawaban":1},{"tanya":"Wie fahren die Mitarbeiter zur Arbeit?","pilihan":["Mit dem Bus.","Mit dem Flugzeug.","Mit dem Zug.","Mit dem Schiff."],"jawaban":2},{"tanya":"Was passiert mit vielen Parkplätzen?","pilihan":["Sie bleiben leer.","Sie werden teurer.","Sie sind immer voll.","Sie werden zu Gärten."],"jawaban":0}]},
+{"id":"kultur-muellmuseum","kategori":"kultur","judul":"Ein Museum zeigt Kunst aus Müll","gambar":"https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-13","teks_a1":"In Hamburg gibt es ein ungewöhnliches Museum. Viele Kunstwerke bestehen aus altem Müll.\n\nKünstler machen aus Flaschen und Papier Figuren. Die Besucher staunen über die bunten Ideen.\n\nKinder dürfen selbst etwas basteln. Das Museum möchte zum Umweltschutz einladen.","teks_a2":"In Hamburg hat ein ungewöhnliches Museum eröffnet. Viele Kunstwerke bestehen aus altem Müll, den die Künstler im Alltag gesammelt haben.\n\nAus Flaschen, Papier und alten Stoffen sind bunte Figuren entstanden. Die Besucher staunen über die Ideen, weil man den Müll oft kaum noch erkennt.\n\nKinder dürfen selbst etwas basteln und mitbringen. Das Museum möchte die Gäste zum Umweltschutz einladen, ohne dabei mit dem Finger zu zeigen.","teks_b1":"In Hamburg ist ein ungewöhnliches Museum eröffnet worden. Viele Kunstwerke bestehen aus altem Müll, den die Künstler im Alltag gesammelt haben.\n\nAus Flaschen, Papier und alten Stoffen sind bunte Figuren entstanden. Die Besucher staunen über die Ideen, weil man den Müll oft kaum noch erkennt.\n\nKinder dürfen selbst etwas basteln und ihre Werke mit nach Hause nehmen. Das Museum möchte die Gäste zum Umweltschutz einladen, ohne dabei mit dem Finger auf jemanden zu zeigen.","terjemahan_id":["Di Hamburg telah dibuka sebuah museum yang tidak biasa. Banyak karya seni terbuat dari sampah lama yang dikumpulkan para seniman dalam kehidupan sehari-hari.","Dari botol, kertas, dan kain bekas terciptalah patung-patung berwarna cerah. Pengunjung takjub pada idenya karena sampahnya sering hampir tak lagi dikenali.","Anak-anak boleh membuat dan membawa pulang karya mereka sendiri. Museum ini ingin mengajak para tamu menjaga lingkungan tanpa menunjuk-nunjuk atau menyalahkan."],"kosakata":[{"de":"Museum","artikel":"das","id":"museum"},{"de":"Kunst","artikel":"die","id":"seni"},{"de":"Müll","artikel":"der","id":"sampah"},{"de":"Künstler","artikel":"der","id":"seniman"},{"de":"Flasche","artikel":"die","id":"botol"},{"de":"Umweltschutz","artikel":"der","id":"perlindungan lingkungan"},{"de":"basteln","artikel":"","id":"membuat kerajinan"},{"de":"staunen","artikel":"","id":"takjub"}],"kuis":[{"tanya":"Woraus besteht die Kunst im Museum?","pilihan":["Aus Gold und Silber.","Aus altem Müll.","Aus Eis und Schnee.","Aus frischem Holz."],"jawaban":1},{"tanya":"Was dürfen Kinder im Museum machen?","pilihan":["Sie dürfen etwas basteln.","Sie dürfen Auto fahren.","Sie dürfen Lautsprecher mitnehmen.","Sie dürfen allein nach Hause gehen."],"jawaban":0},{"tanya":"Wozu möchte das Museum einladen?","pilihan":["Zum Sparen.","Zum Sportmachen.","Zum Umweltschutz.","Zum Kochen."],"jawaban":2}]},
+{"id":"kultur-bibliothek","kategori":"kultur","judul":"Eine Bibliothek öffnet auch am Sonntag","gambar":"https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-12","teks_a1":"Die Bibliothek in Freiburg öffnet auch am Sonntag. Familien können dort gemeinsam lesen.\n\nEs gibt Vorlesestunden für kleine Kinder. Jugendliche lernen für die Prüfungen.\n\nEhrenamtliche helfen beim Suchen und Ausleihen. Viele Gäste kommen schon am ersten Sonntag.","teks_a2":"Die Bibliothek in Freiburg hat jetzt auch am Sonntag geöffnet. Familien können dort gemeinsam lesen und die Zeit ohne Stress genießen.\n\nFür kleine Kinder gibt es Vorlesestunden, während Jugendliche für ihre Prüfungen lernen. Ehrenamtliche helfen beim Suchen und Ausleihen, weil das Team am Sonntag kleiner ist.\n\nSchon am ersten Sonntag sind viele Gäste gekommen. Die Bibliothek will das Angebot testen und hat gesagt, dass sie im Frühling über eine Ausweitung entscheiden möchte.","teks_b1":"Die Bibliothek in Freiburg hat jetzt auch am Sonntag geöffnet, was besonders für Familien eine große Erleichterung ist. Sie können dort gemeinsam lesen und die Zeit ohne Stress genießen.\n\nFür kleine Kinder werden Vorlesestunden angeboten, während Jugendliche in Ruhe für ihre Prüfungen lernen. Ehrenamtliche unterstützen das kleinere Team am Sonntag beim Suchen und Ausleihen.\n\nSchon am ersten Sonntag sind viele Gäste gekommen. Die Bibliothek möchte das Angebot zunächst testen und will im Frühling darüber entscheiden, ob die Öffnungszeiten ausgeweitet werden.","terjemahan_id":["Perpustakaan di Freiburg sekarang juga buka pada hari Minggu. Keluarga dapat membaca bersama dan menikmati waktu tanpa stres di sana.","Untuk anak-anak kecil ada sesi mendongeng, sementara para remaja belajar untuk ujian. Relawan membantu mencari dan meminjamkan buku karena tim pada hari Minggu lebih kecil.","Sudah pada Minggu pertama banyak tamu datang. Perpustakaan ingin menguji layanan ini dan mengatakan bahwa mereka akan memutuskan perluasan jam buka pada musim semi."],"kosakata":[{"de":"Bibliothek","artikel":"die","id":"perpustakaan"},{"de":"Vorlesestunde","artikel":"die","id":"sesi mendongeng"},{"de":"Prüfung","artikel":"die","id":"ujian"},{"de":"Angebot","artikel":"das","id":"layanan; tawaran"},{"de":"Gast","artikel":"der","id":"tamu"},{"de":"öffnen","artikel":"","id":"membuka"},{"de":"ausleihen","artikel":"","id":"meminjam"},{"de":"ehrenamtlich","artikel":"","id":"sebagai relawan"}],"kuis":[{"tanya":"Wann ist die Bibliothek jetzt auch geöffnet?","pilihan":["Am Montag.","Am Sonntag.","Am Freitag.","Nur am Samstag."],"jawaban":1},{"tanya":"Wer hilft beim Suchen und Ausleihen?","pilihan":["Ehrenamtliche.","Nur die Polizei.","Die Lehrer.","Die Kinder."],"jawaban":0},{"tanya":"Was können Familien in der Bibliothek machen?","pilihan":["Sie können Autos kaufen.","Sie können schwimmen gehen.","Sie können gemeinsam lesen.","Sie können kochen."],"jawaban":2}]},
+{"id":"sport-maedchenfussball","kategori":"sport","judul":"Ein Fußballverein nur für Mädchen","gambar":"https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-11","teks_a1":"In Bremen gibt es einen neuen Fußballverein. Nur Mädchen spielen in den Mannschaften.\n\nDie Trainerin möchte mehr Mädchen für Fußball begeistern. Das Training findet zweimal pro Woche statt.\n\nDie Spielerinnen sind sehr motiviert. Beim ersten Spiel kommen viele Zuschauer.","teks_a2":"In Bremen hat ein neuer Fußballverein eröffnet, in dem nur Mädchen spielen. Die Trainerin möchte mehr Mädchen für Fußball begeistern, weil Mädchen oft erst spät eigene Teams finden.\n\nDas Training findet zweimal pro Woche statt. Die Spielerinnen sind sehr motiviert und haben schon vor dem ersten Spiel viel geübt.\n\nBeim ersten Spiel sind viele Zuschauer gekommen. Die Eltern haben laut applaudiert, aber am Ende ging es vor allem um den Spaß am Sport.","teks_b1":"In Bremen ist ein neuer Fußballverein gegründet worden, in dem nur Mädchen spielen. Die Trainerin möchte mehr Mädchen für Fußball begeistern, weil diese oft erst spät ein eigenes Team finden.\n\nDas Training findet zweimal pro Woche statt. Die Spielerinnen sind sehr motiviert und haben schon vor dem ersten Spiel viel geübt.\n\nBeim ersten Spiel sind viele Zuschauer gekommen. Die Eltern haben laut applaudiert, doch am Ende ging es vor allem um den Spaß am Sport.","terjemahan_id":["Di Bremen telah dibuka klub sepak bola baru yang hanya untuk anak perempuan. Pelatihnya ingin membuat lebih banyak anak perempuan menyukai sepak bola karena mereka sering baru menemukan tim sendiri saat sudah besar.","Latihan diadakan dua kali seminggu. Para pemain sangat bersemangat dan sudah berlatih banyak sebelum pertandingan pertama.","Pada pertandingan pertama banyak penonton datang. Para orang tua bertepuk tangan dengan keras, tetapi pada akhirnya yang terutama adalah kesenangan berolahraga."],"kosakata":[{"de":"Fußballverein","artikel":"der","id":"klub sepak bola"},{"de":"Mannschaft","artikel":"die","id":"tim"},{"de":"Trainerin","artikel":"die","id":"pelatih (perempuan)"},{"de":"Training","artikel":"das","id":"latihan"},{"de":"Spielerin","artikel":"die","id":"pemain (perempuan)"},{"de":"Zuschauer","artikel":"der","id":"penonton"},{"de":"begeistern","artikel":"","id":"membuat antusias"},{"de":"motiviert","artikel":"","id":"bersemangat"}],"kuis":[{"tanya":"Wer spielt in dem neuen Verein?","pilihan":["Nur Jungen.","Nur Mädchen.","Nur Erwachsene.","Nur Lehrer."],"jawaban":1},{"tanya":"Wie oft ist das Training?","pilihan":["Jeden Tag.","Einmal im Monat.","Zweimal pro Woche.","Nur im Winter."],"jawaban":2},{"tanya":"Was ist am Ende am wichtigsten?","pilihan":["Der Spaß am Sport.","Das viele Geld.","Die neue Kleidung.","Der Sieg um jeden Preis."],"jawaban":0}]},
+{"id":"sport-spendenlauf","kategori":"sport","judul":"Laufen für den guten Zweck","gambar":"https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-10","teks_a1":"Am Samstag laufen 300 Menschen durch die Stadt. Es ist ein besonderer Lauf ohne Sieger.\n\nJeder Teilnehmer sammelt Geld für kranke Kinder. Die Strecke ist fünf Kilometer lang.\n\nViele Zuschauer feuern die Läufer an. Am Ende feiern alle zusammen ein Fest.","teks_a2":"Am Samstag sind 300 Menschen durch die Stadt gelaufen. Es war ein besonderer Lauf ohne Sieger, weil niemand schneller sein musste als die anderen.\n\nJeder Teilnehmer hat Geld für kranke Kinder gesammelt. Die Strecke war fünf Kilometer lang und führte durch den Stadtpark.\n\nViele Zuschauer haben die Läufer angefeuert. Am Ende haben alle zusammen ein Fest gefeiert und die Organisatoren konnten einen hohen Betrag übergeben.","teks_b1":"Am Samstag sind 300 Menschen durch die Stadt gelaufen. Bei dem besonderen Lauf ohne Sieger musste niemand schneller sein als die anderen.\n\nJeder Teilnehmer hat Geld für kranke Kinder gesammelt. Die Strecke war fünf Kilometer lang und führte durch den Stadtpark.\n\nViele Zuschauer haben die Läufer angefeuert. Am Ende haben alle gemeinsam ein Fest gefeiert, und die Organisatoren konnten einen hohen Betrag übergeben.","terjemahan_id":["Pada hari Sabtu, 300 orang berlari melintasi kota. Itu adalah lari istimewa tanpa pemenang karena tidak ada yang harus lebih cepat dari yang lain.","Setiap peserta mengumpulkan uang untuk anak-anak yang sakit. Rutenya sepanjang lima kilometer dan melewati taman kota.","Banyak penonton menyemangati para pelari. Pada akhirnya semua merayakan bersama dan para penyelenggara dapat menyerahkan sumbangan yang besar."],"kosakata":[{"de":"Sieger","artikel":"der","id":"pemenang"},{"de":"Teilnehmer","artikel":"der","id":"peserta"},{"de":"Strecke","artikel":"die","id":"rute; jarak tempuh"},{"de":"Zuschauer","artikel":"der","id":"penonton"},{"de":"Fest","artikel":"das","id":"pesta; perayaan"},{"de":"laufen","artikel":"","id":"berlari"},{"de":"sammeln","artikel":"","id":"mengumpulkan"},{"de":"anfeuern","artikel":"","id":"menyemangati"}],"kuis":[{"tanya":"Wie viele Menschen laufen mit?","pilihan":["100.","200.","300.","500."],"jawaban":2},{"tanya":"Für wen sammeln die Teilnehmer Geld?","pilihan":["Für kranke Kinder.","Für neue Autos.","Für den Bürgermeister.","Für die Schule."],"jawaban":0},{"tanya":"Was passiert am Ende?","pilihan":["Alle gehen sofort nach Hause.","Alle feiern ein Fest.","Alle fahren in den Urlaub.","Alle kaufen Schuhe."],"jawaban":1}]},
+{"id":"wissenschaft-batterie","kategori":"wissenschaft","judul":"Eine neue Batterie aus Salz und Wasser","gambar":"https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-07-20","teks_a1":"Forscher in Deutschland testen eine neue Batterie. Die Batterie besteht aus Salz und Wasser.\n\nSie ist billig und sehr sicher. In Zukunft sollen Autos damit fahren.\n\nNoch ist die Idee nicht ganz fertig. Die Forscher brauchen noch etwas Zeit.","teks_a2":"Forscher in Deutschland haben eine neue Batterie entwickelt. Die Batterie besteht aus Salz und Wasser und soll deutlich billiger sein als viele bisherige Modelle.\n\nNach Angaben des Teams ist die Batterie sehr sicher, weil sie nicht leicht Feuer fangen kann. In Zukunft sollen Autos und Häuser mit solchen Batterien Energie speichern.\n\nBis zur Serienreife brauchen die Forscher noch etwas Zeit. Sie sagen aber, dass die ersten Tests erfolgreich waren und dass sie das Projekt weiterentwickeln wollen.","teks_b1":"Wissenschaftler in Deutschland haben eine neue Art von Batterie vorgestellt, die aus Salz und Wasser besteht und deutlich billiger sein soll als viele bisherige Modelle.\n\nNach Angaben des Teams kann die Batterie nicht leicht Feuer fangen und gilt deshalb als besonders sicher. In Zukunft sollen Autos und Häuser mit solchen Batterien Energie speichern.\n\nBis zur Serienreife brauchen die Forscher zwar noch etwas Zeit, doch die ersten Tests waren erfolgreich. Nun wollen sie das Projekt weiterentwickeln.","terjemahan_id":["Peneliti di Jerman telah mengembangkan baterai baru. Baterai itu terbuat dari garam dan air dan harus jauh lebih murah daripada banyak model sebelumnya.","Menurut tim, baterai itu sangat aman karena tidak mudah terbakar. Di masa depan, mobil dan rumah diharapkan dapat menyimpan energi dengan baterai semacam ini.","Untuk siap produksi massal, para peneliti masih butuh waktu. Namun mereka mengatakan bahwa uji coba pertama berhasil dan mereka ingin terus mengembangkan proyek ini."],"kosakata":[{"de":"Batterie","artikel":"die","id":"baterai"},{"de":"Forscher","artikel":"der","id":"peneliti"},{"de":"Salz","artikel":"das","id":"garam"},{"de":"Wasser","artikel":"das","id":"air"},{"de":"Zukunft","artikel":"die","id":"masa depan"},{"de":"Energie","artikel":"die","id":"energi"},{"de":"speichern","artikel":"","id":"menyimpan"},{"de":"sicher","artikel":"","id":"aman"}],"kuis":[{"tanya":"Woraus besteht die neue Batterie?","pilihan":["Aus Salz und Wasser.","Aus Glas und Metall.","Aus Holz und Papier.","Aus Öl und Kohle."],"jawaban":0},{"tanya":"Wie ist die neue Batterie?","pilihan":["Sehr teuer und gefährlich.","Billig und sehr sicher.","Laut und schwer.","Alt und kaputt."],"jawaban":1},{"tanya":"Was sollen Autos in Zukunft mit der Batterie machen?","pilihan":["Sie sollen damit fliegen.","Sie sollen damit kochen.","Sie sollen damit fahren.","Sie sollen damit schwimmen."],"jawaban":2}]},
+{"id":"wissenschaft-Schule","kategori":"wissenschaft","judul":"30 Grad im Klassenzimmer: Warum Schüler jetzt Klima-Anlagen fordern!","gambar":"https://cdn.unitycms.io/images/DSwi8GeSakpB4hd-5Vg-_h.jpg","tanggal":"2026-07-20","teks_a1":"Im Juni war es sehr heiß. Viele Menschen hatten Probleme mit der Hitze, auch Schüler und Schülerinnen. Viele Schulen sind alt. Im Sommer ist es dort manchmal über 30 Grad. So können die Kinder nicht gut lernen. Sie wollen Klima-Anlagen und anderen Schutz gegen die Hitze.\n\n\Die Bundes-Schülerkonferenz spricht für junge Menschen in ganz Deutschland. Sie sagt: Politiker und Politikerinnen denken nicht an uns, weil wir noch nicht wählen dürfen.\n\nDie Bundes-Schülerkonferenz spricht für junge Menschen in ganz Deutschland. Sie sagt: Politiker und Politikerinnen denken nicht an uns, weil wir noch nicht wählen dürfen.","teks_a2":"Im Juni litten viele Menschen unter der Hitze, darunter auch Schülerinnen und Schüler. Da Schulgebäude oft alt sind, klettern die Temperaturen im Sommer manchmal auf über 30 Grad, was das Lernen erschwert. Deshalb verlangen die Jugendlichen Schutzmaßnahmen wie Klimaanlagen.\n\nVertreter der Bundes-Schülerkonferenz aus ganz Deutschland setzen sich für die Rechte der Lernenden ein. Ihrer Meinung nach vergessen Politikerinnen und Politiker sie beim Thema Hitzeschutz, weil sie noch kein Wahlrecht haben.\n\nZudem fordert die Gewerkschaft Erziehung und Wissenschaft bundesweite Regeln, damit Schulen besser mit Hitze umgehen können.","teks_b1":"Während der Juni-Hitze litten nicht nur viele Erwachsene, sondern auch Schülerinnen und Schüler spürbar unter den Temperaturen. Weil zahlreiche Schulgebäude veraltet sind, steigen die Werte im Sommer teils auf über 30 Grad und blockieren den Unterricht; die Jugendlichen verlangen daher Klimaanlagen und weiteren Hitzeschutz.\n\nDie Bundes-Schülerkonferenz, die junge Menschen aus dem gesamten Bundesgebiet vertritt, kritisiert, dass die Politik ihre Anliegen beim Hitzeschutz ignoriert, da Minderjährige noch nicht wählen dürfen.\n\nParallel dazu drängt die Gewerkschaft Erziehung und Wissenschaft auf einheitliche Regeln für ganz Deutschland, die festlegen, wie Schulen auf extreme Hitze reagieren sollen.","terjemahan_id":["Pada bulan Juni, banyak orang merasakan dampak panas, termasuk para siswa dan siswi. Gedung sekolah sering kali sudah tua, sehingga pada musim panas suhunya terkadang melebihi 30 derajat dan membuat kegiatan belajar terganggu; karena itu mereka menuntut perlindungan panas, misalnya pendingin ruangan.","Anggota Konferensi Siswa Federal yang mewakili anak muda dari seluruh Jerman memperjuangkan hak siswa dan siswi. Mereka menilai para politisi tidak memikirkan mereka dalam isu perlindungan panas karena mereka belum memiliki hak pilih.","Guru-guru yang tergabung dalam Serikat Pendidikan dan Ilmu Pengetahuan juga menginginkan perlindungan lebih baik dari panas dan menuntut aturan berlaku di seluruh Jerman tentang cara sekolah menghadapi cuaca panas."],"kosakata":[{"de":"Hitze","artikel":"die","id":"Panas/Terik"},{"de":"Wetter","artikel":"das","id":"Cuaca"},{"de":"Wind","artikel":"der","id":"Angin"},{"de":"Schulgebäude","artikel":"das","id":"Gedung Sekolah"},{"de":"Klimaanlage","artikel":"die","id":"Pendingin Ruangan/AC"},{"de":"Gewerkschaft","artikel":"die","id":"Serikat Pekerja"},{"de":"Wahlrecht","artikel":"das","id":"Hak Memilih"},{"de":"","artikel":"Hitzeschutz","id":"Pelindung Panas"}],"kuis":[{"tanya":"Warum können Schüler im Sommer in alten Schulgebäuden oft nicht gut lernen?","pilihan":["Weil die Fenster kaputt sind.","B. Weil die Temperaturen manchmal über 30 Grad steigen.","Weil es im Juni keinen Strom gibt.","Weil die Ferien zu kurz sind."],"jawaban":1},{"tanya":"Was fordern Schüler unter anderem als Hitzeschutz?","pilihan":["mehr Hausaufgaben","Klimaanlagen","Längere Schultage","Neue Schuluniformen"],"jawaban":1},{"tanya":"Welche Organisation vertritt in dem Text auch Lehrerinnen und Lehrer?","pilihan":["Kultusministerium","Deutscher Wetterdienst","Bundes-Schülerkonferenz","Gewerkschaft Erziehung und Wissenschaft"],"jawaban":3}]},
+{"id":"wetter-winter","kategori":"wetter","judul":"Der Winter kommt mit Schnee und Sonne","gambar":"https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=1200&h=720&q=70","tanggal":"2026-12-20","teks_a1":"Schnee-Alarm in den Alpen: Warum die Pisten jetzt Millionen sparen!\n\nIn den Alpen gibt es sehr viel Schnee. An vielen Orten ist der Schnee über einen Meter hoch. Das ist gut für den Ski-Tourismus.\n\nIn der Schweiz lag im November so viel Schnee wie seit 40 Jahren nicht. Auch Österreich und Italien haben viel Schnee bekommen. Deshalb sind die Ski-Pisten gut. Die Betreiber brauchen nur wenig Kunst-Schnee und sparen Geld. Maschinen machen Kunst-Schnee, und das kostet viel Geld. In Bayern und Baden-Württemberg sind die Ski-Pisten in den Bergen auch offen. Aber Wetter-Experten sagen: Im Rest von Deutschland gibt es an Weihnachten keinen Schnee. Es ist zu warm.","teks_a2":"In den Alpen hat es stark geschneit, sodass der Schnee an vielen Stellen über einen Meter hoch liegt. Für den Ski-Tourismus ist das eine gute Nachricht.\n\nIm November fiel in der Schweiz so viel Schnee wie seit 40 Jahren nicht mehr; auch in Österreich und Italien gab es reichlich Schnee. Weil die Pisten dadurch in einem guten Zustand sind, brauchen die Betreiber kaum Kunst-Schnee. Sie sparen Geld, weil Maschinen-Schnee teuer ist. In den Bergen von Bayern und Baden-Württemberg laufen die Ski-Pisten ebenfalls. Trotzdem warnen Wetter-Experten: Außerhalb der Berge in Deutschland wird es zu Weihnachten zu warm für Schnee.","teks_b1":"Nach kräftigen Schneefällen liegt die Schneedecke in den Alpen vielerorts über einem Meter hoch, was dem Ski-Tourismus deutlich hilft.\n\nIn der Schweiz erreichte der Schnee im November ein Niveau, das es seit 40 Jahren nicht mehr gab, und auch in Österreich sowie Italien fiel viel Schnee. Da die Pisten deshalb gut befahrbar sind, benötigen die Betreiber deutlich weniger Kunst-Schnee, was ihre Kosten senkt, denn künstliche Beschneiung per Maschine ist teuer. In Bayern und Baden-Württemberg sind die alpinen Pisten ebenfalls geöffnet. Wetter-Experten rechnen im übrigen Deutschland zu Weihnachten jedoch nicht mit Schnee, weil die Temperaturen zu mild bleiben.","terjemahan_id":["Di Pegunungan Alpen turun salju sangat lebat hingga ketebalannya di banyak tempat melebihi satu meter, dan kondisi ini menguntungkan pariwisata ski.","Pada November, salju di Swiss mencapai jumlah yang belum pernah terlihat lagi selama 40 tahun; Austria dan Italia juga mendapat banyak salju. Karena lintasan ski berada dalam kondisi yang baik, para pengelola hanya butuh sedikit salju buatan dan bisa menghemat biaya, sebab salju dari mesin itu mahal. Lintasan ski di pegunungan Bayern dan Baden-Württemberg juga sudah buka. Namun pakar cuaca memperkirakan di wilayah Jerman lainnya tidak akan ada salju saat Natal karena suhunya terlalu hangat."],"kosakata":[{"de":"Wetter","artikel":"das","id":"cuaca"},{"de":"Schnee","artikel":"der","id":"salju"},{"de":"Wind","artikel":"der","id":"angin"},{"de":"Ski-Tourismus","artikel":"der","id":"pariwisata ski"},{"de":"Ski-Piste","artikel":"die","id":"Lintasan Ski"},{"de":"Kunst-Schnee","artikel":"der","id":"Salju Buatan"},{"de":"Betreiber","artikel":"der","id":"Pengelola/Operator"},{"de":"Schneedecke","artikel":"die","id":"Lapisan Salju"}],"kuis":[{"tanya":"Warum müssen die Pisten-Betreiber in diesem Winter weniger Geld für Kunst-Schnee ausgeben?","pilihan":["Weil die Maschinen kaputt sind.","Weil es in den Alpen viel natürlichen Schnee gibt.","Weil zu Weihnachten keine Touristen kommen.","Weil Kunst-Schnee jetzt kostenlos ist."],"jawaban":1},{"tanya":"Wie war die Schneelage in der Schweiz im November?","pilihan":["So hoch wie seit 40 Jahren nicht mehr.","Es gab überhaupt keinen Schnee.","Nur in den Städten lag Schnee.","Nur in den Städten lag Schnee."],"jawaban":0},{"tanya":"Welche Länder werden im Text neben der Schweiz mit viel Schnee genannt?","pilihan":["Spanien und Portugal","Polen und Tschechien","Österreich und Italien","Norwegen und Schweden"],"jawaban":2}]},
+{"id":"wetter-elnino","kategori":"wetter","judul":"Extremes El Niño: Diese Länder trifft die Hitze, dort droht die Flut","gambar":"https://heute-at-prod-images.imgix.net/2026/12/04/3d78eb0c-8993-4142-8a5f-3c0694f6a898.avif?rect=109%2C37%2C845%2C476&auto=format&auto=compress&crop=fit&w=996","tanggal":"2026-12-14","teks_a1":"El Niño ist ein Wetter-Phänomen aus der Natur. Vor Süd-Amerika wird das Wasser im Meer sehr warm. Deshalb ändert sich das Wetter in vielen Ländern. Etwa alle 2 bis 7 Jahre kommt El Niño. In diesem Jahr ist es besonders stark.\n\nIn manchen Ländern gibt es zu wenig Regen, und Pflanzen trocknen aus; das passiert zum Beispiel in Guatemala, Somalia und Indonesien. In Ecuador, Chile und Peru regnet es dagegen sehr viel. Dort gibt es oft Überschwemmungen und Erd-Rutsche.\n\nRegierungen wollen extremes Wetter schneller sehen. So können sie Menschen schneller in Sicherheit bringen.","teks_a2":"Bei El Niño, einem natürlichen Wetter-Phänomen, erwärmt sich das Meerwasser vor Südamerika ungewöhnlich stark, wodurch sich das Wetter weltweit verändert. Das Phänomen tritt etwa alle zwei bis sieben Jahre auf und fällt in diesem Jahr besonders heftig aus.\n\nWährend in Ländern wie Guatemala, Somalia oder Indonesien zu wenig Regen fällt und die Pflanzen auf den Feldern vertrocknen, sorgt El Niño in Ecuador, Chile und Peru für starken Regen, Überschwemmungen und Erdrutsche.\n\nDeshalb versuchen Regierungen, Wetterextreme früher zu erkennen, um Menschen schneller in Sicherheit zu bringen.","teks_b1":"El Niño ist ein natürliches Wetterphänomen, bei dem sich das Meerwasser vor Südamerika ungewöhnlich erwärmt und dadurch das globale Wettergeschehen verschiebt. Im Schnitt kehrt das Ereignis alle zwei bis sieben Jahre wieder, zeigt sich in diesem Jahr aber besonders ausgeprägt.\n\nEl Niño ist ein natürliches Wetterphänomen, bei dem sich das Meerwasser vor Südamerika ungewöhnlich erwärmt und dadurch das globale Wettergeschehen verschiebt. Im Schnitt kehrt das Ereignis alle zwei bis sieben Jahre wieder, zeigt sich in diesem Jahr aber besonders ausgeprägt.\n\nIn Regionen wie Guatemala, Somalia und Indonesien bleibt der Regen aus, sodass Feldfrüchte vertrocknen; umgekehrt führt El Niño in Ecuador, Chile und Peru zu heftigen Niederschlägen, Überschwemmungen und Erdrutschen.\n\nDie betroffenen Regierungen arbeiten daran, Wetterextreme schneller zu erfassen, um die Bevölkerung rechtzeitig in Sicherheit zu bringen.","terjemahan_id":["El Niño adalah fenomena cuaca alami saat air laut di lepas pantai Amerika Selatan memanas secara tidak biasa, sehingga mengubah cuaca di banyak wilayah dunia. Fenomena ini muncul kira-kira setiap dua hingga tujuh tahun, dan tahun ini dampaknya sangat kuat.","Di sebagian negara hujannya terlalu sedikit hingga tanaman di ladang mengering, misalnya di Guatemala, Somalia, dan Indonesia. Sebaliknya, di Ekuador, Chili, dan Peru hujan turun sangat deras akibat El Niño, memicu banjir dan tanah longsor.","Pemerintah di berbagai negara berupaya mendeteksi cuaca ekstrem lebih cepat agar warga dapat segera dibawa ke tempat yang aman."],"kosakata":[{"de":"Wetter","artikel":"das","id":"cuaca"},{"de":"Regen","artikel":"der","id":"Hujan"},{"de":"Wind","artikel":"der","id":"angin"},{"de":"Wetter-Phänomen","artikel":"das","id":"Fenomena Cuaca"},{"de":"Meer-Wasser","artikel":"das","id":"Air Laut"},{"de":"Überschwemmung","artikel":"die","id":"Banjir"},{"de":"Erd-Rutsch","artikel":"der","id":"Tanah Longsor"},{"de":"Regierung","artikel":"die","id":"Pemerintah"}],"kuis":[{"tanya":"In welchen Ländern vertrocknen laut Text Pflanzen auf den Feldern?","pilihan":["Ecuador, Chile und Peru","Deutschland, Polen und Spanien","Schweiz, Österreich und Italien","Guatemala, Somalia und Indonesien"],"jawaban":3},{"tanya":"Welche Probleme nennt der Text für Ecuador, Chile und Peru?","pilihan":["Erdbeben und Vulkanausbrüche","Schneestürme und Frost","Hitzewellen und Waldbrände","Überschwemmungen und Erdrutsche"],"jawaban":3},{"tanya":"Warum versuchen Regierungen, Wetterextreme schneller zu erkennen?","pilihan":["Um den Regen komplett zu stoppen","Um neue Felder zu verkaufen","Um Menschen schneller in Sicherheit zu bringen","Damit mehr Touristen anreisen"],"jawaban":2}]}
+];
+</script>
+<script>
+'use strict';
+
+/* =========================================================
+   Nachrichteniseu — script.js
+   Aplikasi belajar membaca bahasa Jerman (A1/A2/B1).
+   Tanpa framework dan tanpa backend; data disimpan di localStorage.
+   ========================================================= */
+
+/* ---------- 1. Data statis & kamus ---------- */
+
+// Kamus kata Jerman-Indonesia. Format ringkas:
+//   n:ARTIKEL|arti[|lemma]  → kata benda
+//   v:INFINITIF|arti        → kata kerja
+//   w:[lemma|]arti          → kata lain (sifat, keterangan, fungsi)
+const KAMUS_MENTAH = {
+  "18": "w:delapan belas (angka)",
+  "300": "w:tiga ratus (angka)",
+  "abend": "n:der|malam",
+  "aber": "w:tetapi",
+  "abgeben": "v:abgeben|menyerahkan; memberikan (suara)",
+  "alle": "w:semua",
+  "allem": "w:semua (bentuk terinfleksi; vor allem = terutama)",
+  "allen": "w:semua (bentuk datif jamak; allen großen Spaß = sangat menyenangkan bagi semua)",
+  "alltag": "n:der|kehidupan sehari-hari",
+  "als": "w:daripada; sebagai; ketika",
+  "alt": "w:tua; lama",
+  "alte": "w:tua; lama|alt",
+  "altem": "w:tua; lama|alt",
+  "alten": "w:tua; lama|alt",
+  "am": "w:di (an + dem); pada",
+  "an": "w:di; pada; terhadap (bagian terpisah dari anfeuern)",
+  "andere": "w:lain; yang lain",
+  "anderen": "w:yang lain; orang lain|ander",
+  "angebot": "n:das|layanan; tawaran",
+  "angefeuert": "v:anfeuern|menyemangati (partisip Perfekt)",
+  "angekündigt": "v:ankündigen|mengumumkan; memperkirakan (partisip Perfekt)",
+  "anstrengend": "w:melelahkan",
+  "applaudiert": "v:applaudieren|bertepuk tangan (partisip Perfekt)",
+  "arbeit": "n:die|pekerjaan",
+  "arbeiten": "v:arbeiten|bekerja",
+  "auch": "w:juga",
+  "auf": "w:di atas; pada; terbuka",
+  "aus": "w:dari; keluar",
+  "ausleihen": "v:ausleihen|meminjam",
+  "ausprobieren": "v:ausprobieren|mencoba",
+  "ausweitung": "n:die|perluasan",
+  "auto": "n:das|mobil",
+  "autofahrer": "n:der|pengendara mobil",
+  "autos": "n:das|mobil-mobil|Auto",
+  "außerdem": "w:selain itu",
+  "bahnticket": "n:das|tiket kereta api",
+  "basteln": "v:basteln|membuat kerajinan tangan",
+  "batterie": "n:die|baterai",
+  "batterien": "n:die|baterai-baterai|Batterie",
+  "baum": "n:der|pohon",
+  "bayern": "w:Bavaria (negara bagian di Jerman)",
+  "begeistern": "v:begeistern|membuat antusias",
+  "beim": "w:di (bei + dem); saat",
+  "bekommen": "v:bekommen|mendapatkan",
+  "bekommt": "v:bekommen|mendapatkan (er/sie/es bekommt)",
+  "berät": "v:beraten|membahas; memberi nasihat (er berät)",
+  "beschäftigten": "n:die|para karyawan|Beschäftigte",
+  "besonderer": "w:istimewa; khusus",
+  "besonderes": "w:istimewa; khusus",
+  "besser": "w:lebih baik|gut",
+  "bestehen": "v:bestehen|terdiri (bestehen aus = terbuat dari)",
+  "besteht": "v:bestehen|terdiri (besteht aus = terbuat dari)",
+  "besucher": "n:der|pengunjung",
+  "betrag": "n:der|jumlah uang; nominal",
+  "bibliothek": "n:die|perpustakaan",
+  "billig": "w:murah",
+  "billiger": "w:lebih murah|billig",
+  "bis": "w:sampai; hingga",
+  "bisher": "w:sampai sekarang; sejauh ini",
+  "bisherige": "w:sebelumnya; yang ada sampai kini",
+  "bleiben": "v:bleiben|tetap; tinggal",
+  "bleibt": "v:bleiben|tetap; tinggal (er/sie/es bleibt)",
+  "brauchen": "v:brauchen|membutuhkan; perlu",
+  "bremen": "w:Bremen (kota di Jerman)",
+  "bringt": "v:bringen|membawa; menghadirkan (er/sie/es bringt)",
+  "brot": "n:das|roti",
+  "bundestag": "n:der|parlemen Jerman (Bundestag)",
+  "bunte": "w:berwarna cerah; warna-warni|bunt",
+  "bunten": "w:berwarna cerah; warna-warni|bunt",
+  "bäume": "n:der|pohon-pohon|Baum",
+  "bücher": "n:das|buku-buku|Buch",
+  "bürger": "n:der|warga negara",
+  "café": "n:das|kafe",
+  "computer": "n:der|komputer",
+  "dabei": "w:di situ; sambil; pada saat itu",
+  "damit": "w:agar; dengan itu",
+  "das": "w:itu; artikel tentu (netral)",
+  "dass": "w:bahwa",
+  "dem": "w:artikel tentu (maskulin/netral, datif)",
+  "den": "w:artikel tentu (maskulin, akusatif); yang",
+  "denn": "w:karena; sebab",
+  "der": "w:artikel tentu (maskulin); yang",
+  "des": "w:artikel tentu (maskulin/netral, genitif)",
+  "deshalb": "w:karena itu; oleh sebab itu",
+  "deutlich": "w:jelas; nyata",
+  "deutschland": "w:Jerman",
+  "die": "w:artikel tentu (feminin/jamak); itu",
+  "diesen": "w:ini (bentuk akusatif maskulin)|dieser",
+  "dieser": "w:ini",
+  "diskutieren": "v:diskutieren|berdiskusi; membahas",
+  "diskutiert": "v:diskutieren|berdiskusi; dibahas (partisip Perfekt)",
+  "dorf": "n:das|desa",
+  "dorfbewohnern": "n:die|warga desa (jamak, datif)|Dorfbewohner",
+  "dort": "w:di sana",
+  "durch": "w:melalui; lewat",
+  "dürfen": "v:dürfen|boleh",
+  "sicher": "w:aman; yakin",
+  "sehr": "w:sangat",
+  "sein": "v:sein|adalah; berada; menjadi",
+  "seitdem": "w:sejak itu",
+  "selbst": "w:sendiri",
+  "serienreife": "n:die|kesiapan produksi massal",
+  "servieren": "v:servieren|menyajikan",
+  "sich": "w:diri; -nya (kata ganti refleksif)",
+  "sie": "w:dia (perempuan); mereka",
+  "sieger": "n:der|pemenang",
+  "sind": "v:sein|adalah; berada (jamak)",
+  "sitzen": "v:sitzen|duduk",
+  "so": "w:begitu; jadi; dengan demikian",
+  "solchen": "w:seperti itu; sedemikian|solch",
+  "soll": "v:sollen|harus; sebaiknya (er/sie/es soll)",
+  "sollen": "v:sollen|harus; sebaiknya",
+  "sommer": "n:der|musim panas",
+  "sondern": "w:melainkan",
+  "sonne": "n:die|matahari",
+  "sonntag": "n:der|hari Minggu",
+  "sonntagabend": "n:der|Minggu malam",
+  "sonst": "w:kalau tidak; biasanya; selain itu",
+  "sparen": "v:sparen|menghemat; menabung",
+  "spaß": "n:der|kesenangan",
+  "speichern": "v:speichern|menyimpan",
+  "spenden": "n:die|sumbangan-sumbangan|Spende",
+  "spiel": "n:das|pertandingan; permainan",
+  "spielen": "v:spielen|bermain; memainkan",
+  "spielerinnen": "n:die|pemain-pemain perempuan|Spielerin",
+  "sport": "n:der|olahraga",
+  "sprechen": "v:sprechen|berbicara",
+  "spricht": "v:sprechen|berbicara; membahas (er/sie/es spricht)",
+  "spät": "w:terlambat; larut",
+  "stadt": "n:die|kota",
+  "stadtpark": "n:der|taman kota",
+  "stark": "w:kuat; kencang",
+  "starker": "w:kuat; kencang|stark",
+  "statt": "w:berlangsung (findet ... statt); sebagai pengganti",
+  "staunen": "v:staunen|takjub; heran",
+  "stehen": "v:stehen|berdiri; berada (stehen lassen = membiarkan)",
+  "stimme": "n:die|suara",
+  "stoffen": "n:der|kain; bahan (jamak, datif)|Stoff",
+  "stolz": "w:bangga",
+  "straßen": "n:die|jalan-jalan|Straße",
+  "strecke": "n:die|rute; jarak tempuh",
+  "stress": "n:der|stres",
+  "suchen": "v:suchen|mencari",
+  "süden": "n:der|selatan",
+  "team": "n:das|tim",
+  "teams": "n:das|tim-tim|Team",
+  "teilnehmer": "n:der|peserta",
+  "testen": "v:testen|menguji; mengetes",
+  "tests": "n:die|tes-tes|Test",
+  "toll": "w:hebat; keren",
+  "trainerin": "n:die|pelatih (perempuan)",
+  "training": "n:das|latihan",
+  "treffen": "v:treffen|bertemu; mengambil (Entscheidung treffen = mengambil keputusan)",
+  "trinken": "v:trinken|minum",
+  "um": "w:sekitar; pada; untuk (um ... zu = agar)",
+  "umwelt": "n:die|lingkungan",
+  "umweltschutz": "n:der|perlindungan lingkungan",
+  "und": "w:dan",
+  "ungewöhnliches": "w:tidak biasa|ungewöhnlich",
+  "unterricht": "n:der|pelajaran; kegiatan belajar-mengajar",
+  "unterstützen": "v:unterstützen|mendukung",
+  "viel": "w:banyak",
+  "viele": "w:banyak (orang/benda)|viel",
+  "vielen": "w:banyak (bentuk terinfleksi)|viel",
+  "vielleicht": "w:mungkin; barangkali",
+  "von": "w:dari; oleh",
+  "vor": "w:di depan; sebelum (vor allem = terutama)",
+  "vorlesestunden": "n:die|sesi mendongeng|Vorlesestunde",
+  "vögel": "n:der|burung-burung|Vogel",
+  "wahl": "n:die|pemilihan",
+  "wahltag": "n:der|hari pemilihan",
+  "wald": "n:der|hutan",
+  "war": "v:sein|adalah; berada (bentuk lampau)",
+  "waren": "v:sein|adalah; berada (bentuk lampau jamak)",
+  "warme": "w:hangat|warm",
+  "warten": "v:warten|menunggu",
+  "wasser": "n:das|air",
+  "weht": "v:wehen|bertiup (angin)",
+  "weil": "w:karena",
+  "weit": "w:jauh",
+  "weiterentwickeln": "v:weiterentwickeln|terus mengembangkan",
+  "wenig": "w:sedikit",
+  "wetterdienste": "n:die|layanan cuaca|Wetterdienst",
+  "wichtige": "w:penting|wichtig",
+  "wichtiger": "w:penting|wichtig",
+  "wieder": "w:kembali; lagi",
+  "will": "v:wollen|ingin; mau (er/sie/es will)",
+  "willkommen": "w:selamat datang; diterima baik",
+  "wind": "n:der|angin",
+  "windet": "v:winden|berangin (tentang angin)",
+  "winter": "n:der|musim dingin",
+  "wird": "v:werden|menjadi; akan (er/sie/es wird)",
+  "woche": "n:die|minggu",
+  "wochenende": "n:das|akhir pekan",
+  "wollen": "v:wollen|ingin; mau",
+  "wählen": "v:wählen|memilih",
+  "während": "w:sementara; selama",
+  "zahlt": "v:zahlen|membayar (er/sie/es zahlt)",
+  "zeigen": "v:zeigen|menunjukkan; menunjuk",
+  "zeigt": "v:zeigen|menunjukkan (er/sie/es zeigt)",
+  "zeit": "n:die|waktu",
+  "zu": "w:ke; terlalu; untuk (zu Hause = di rumah)",
+  "zug": "n:der|kereta api",
+  "zukunft": "n:die|masa depan",
+  "zum": "w:ke (zu + dem); untuk",
+  "zur": "w:ke (zu + der); untuk",
+  "zurück": "w:kembali; balik",
+  "zusammen": "w:bersama-sama",
+  "zusammenkommen": "v:zusammenkommen|berkumpul",
+  "zuschauer": "n:der|penonton",
+  "zweck": "n:der|tujuan (für den guten Zweck = untuk tujuan baik)",
+  "zweimal": "w:dua kali",
+  "anfeuern": "v:anfeuern|menyemangati",
+  "angaben": "n:die|keterangan; informasi (nach Angaben = menurut keterangan)|Angabe",
+  "darauf": "w:di atasnya; pada itu; bangga akan hal itu (stolz darauf)",
+  "dorfbewohner": "n:der|warga desa",
+  "ehrenamtlich": "w:sebagai relawan; tanpa bayaran",
+  "ehrenamtliche": "n:die|para relawan|Ehrenamtliche",
+  "eigene": "w:sendiri; milik sendiri|eigen",
+  "eigenen": "w:sendiri; milik sendiri|eigen",
+  "ein": "w:sebuah; satu",
+  "eine": "w:sebuah; satu",
+  "einem": "w:sebuah; satu (datif)",
+  "einen": "w:sebuah; satu (akusatif maskulin)",
+  "einer": "w:sebuah; satu (datif feminin)",
+  "einfach": "w:sederhana; santai",
+  "einige": "w:beberapa",
+  "einigen": "w:beberapa (datif; in einigen Jahren = dalam beberapa tahun)|einig",
+  "einkaufen": "v:einkaufen|berbelanja",
+  "einladen": "v:einladen|mengundang; mengajak",
+  "einplanen": "v:einplanen|memperhitungkan; merencanakan",
+  "eintritt": "n:der|biaya masuk; pintu masuk",
+  "eltern": "n:die|orang tua (jamak)|Eltern",
+  "ende": "n:das|akhir",
+  "energie": "n:die|energi",
+  "entscheiden": "v:entscheiden|memutuskan",
+  "entscheidung": "n:die|keputusan",
+  "entschieden": "v:entscheiden|memutuskan (partisip Perfekt)",
+  "entstanden": "v:entstehen|tercipta; muncul (partisip Perfekt)",
+  "entwickelt": "v:entwickeln|mengembangkan (partisip Perfekt)",
+  "erfolgreich": "w:berhasil",
+  "ergebnis": "n:das|hasil",
+  "erkennt": "v:erkennen|mengenali; mengetahui (er/sie/es erkennt)",
+  "erst": "w:baru; dulu; pertama-tama",
+  "ersten": "w:pertama|erst",
+  "eröffnet": "v:eröffnen|membuka (partisip Perfekt / eröffnet)",
+  "es": "w:itu; di sana (es gibt = ada)",
+  "etwas": "w:sesuatu; sedikit",
+  "fahren": "v:fahren|pergi (dengan kendaraan); mengemudikan",
+  "familien": "n:die|keluarga-keluarga|Familie",
+  "fangen": "v:fangen|menangkap (Feuer fangen = terbakar)",
+  "feiern": "v:feiern|merayakan",
+  "fernseher": "n:der|televisi",
+  "fertig": "w:selesai; jadi",
+  "fest": "n:das|pesta; perayaan",
+  "feuer": "n:das|api",
+  "feuern": "v:anfeuern|menyemangati (terpisah: feuern ... an)",
+  "figuren": "n:die|patung; figur|Figur",
+  "finden": "v:finden|menemukan; menganggap",
+  "findet": "v:finden|menemukan; menganggap (er/sie/es findet)",
+  "finger": "n:der|jari",
+  "firma": "n:die|perusahaan",
+  "firmen": "n:die|perusahaan-perusahaan|Firma",
+  "firmenparkplatz": "n:der|parkiran perusahaan",
+  "flasche": "n:die|botol",
+  "flaschen": "n:die|botol-botol|Flasche",
+  "forscher": "n:der|peneliti",
+  "fortbildungen": "n:die|pelatihan lanjutan|Fortbildung",
+  "fragen": "v:fragen|bertanya; menanyakan",
+  "freiburg": "w:Freiburg (kota di Jerman)",
+  "freiwillige": "n:die|para relawan|Freiwillige",
+  "freunden": "n:der|teman-teman|Freund",
+  "frühling": "n:der|musim semi",
+  "fußball": "n:der|sepak bola",
+  "fußballverein": "n:der|klub sepak bola",
+  "fällt": "v:fallen|turun; jatuh (es fällt Schnee = turun salju)",
+  "führte": "v:führen|melewati; memimpin (bentuk lampau)",
+  "fünf": "w:lima",
+  "für": "w:untuk; bagi",
+  "ganz": "w:sangat; seluruh; cukup",
+  "gast": "n:der|tamu",
+  "geblieben": "v:bleiben|tetap; tinggal (partisip Perfekt)",
+  "gefallen": "v:fallen|jatuh; turun (partisip Perfekt)",
+  "gefeiert": "v:feiern|merayakan (partisip Perfekt)",
+  "gefragt": "v:fragen|bertanya; menanyakan (partisip Perfekt)",
+  "gefroren": "v:frieren|membeku (partisip Perfekt)",
+  "gehen": "v:gehen|pergi; berjalan",
+  "geholfen": "v:helfen|membantu (partisip Perfekt)",
+  "gehört": "v:gehören|milik; termasuk (partisip Perfekt)",
+  "gekommen": "v:kommen|datang (partisip Perfekt)",
+  "gelaufen": "v:laufen|berlari (partisip Perfekt)",
+  "geld": "n:das|uang",
+  "gelernt": "v:lernen|belajar (partisip Perfekt)",
+  "gemeinsam": "w:bersama-sama",
+  "generation": "n:die|generasi",
+  "generationen": "n:die|generasi-generasi|Generation",
+  "genießen": "v:genießen|menikmati",
+  "gepflanzt": "v:pflanzen|menanam (partisip Perfekt)",
+  "gern": "w:dengan senang hati; suka",
+  "gesagt": "v:sagen|berkata; mengatakan (partisip Perfekt)",
+  "gesammelt": "v:sammeln|mengumpulkan (partisip Perfekt)",
+  "gesamtschule": "n:die|sekolah menengah komprehensif",
+  "geschenkt": "v:schenken|menghadiahkan (partisip Perfekt)",
+  "geschäftsführung": "n:die|manajemen; pimpinan perusahaan",
+  "gesetz": "n:das|undang-undang",
+  "gespannt": "w:tegang; penasaran",
+  "gesprochen": "v:sprechen|berbicara (partisip Perfekt)",
+  "gespräche": "n:das|percakapan-percakapan|Gespräch",
+  "gewartet": "v:warten|menunggu (partisip Perfekt)",
+  "geworden": "v:werden|menjadi (partisip Perfekt)",
+  "geöffnet": "v:öffnen|membuka (partisip Perfekt)",
+  "geübt": "v:üben|berlatih (partisip Perfekt)",
+  "gibt": "v:geben|memberi (es gibt = ada)",
+  "ging": "v:gehen|pergi; berjalan (bentuk lampau)",
+  "glatt": "w:licin",
+  "gleichzeitig": "w:sekaligus; pada saat yang sama",
+  "großen": "w:besar; hebat|groß",
+  "gut": "w:baik; bagus",
+  "guten": "w:baik|gut",
+  "gäste": "n:der|tamu-tamu|Gast",
+  "haben": "v:haben|mempunyai; memiliki",
+  "hamburg": "w:Hamburg (kota di Jerman)",
+  "handschuhe": "n:der|sarung tangan (jamak)|Handschuh",
+  "hat": "v:haben|mempunyai; telah (kata bantu Perfekt)",
+  "hause": "n:das|rumah (zu Hause = di rumah)|Haus",
+  "helfen": "v:helfen|membantu",
+  "hilft": "v:helfen|membantu (er/sie/es hilft)",
+  "hinter": "w:di belakang",
+  "hohen": "w:tinggi; besar|hoch",
+  "häuser": "n:das|rumah-rumah|Haus",
+  "idee": "n:die|ide",
+  "ideen": "n:die|ide-ide|Idee",
+  "ihnen": "w:mereka (datif); kepada mereka",
+  "ihr": "w:mereka; miliknya (perempuan) / kalian",
+  "ihre": "w:mereka; miliknya (perempuan)",
+  "ihren": "w:mereka; miliknya (bentuk terinfleksi)",
+  "im": "w:di dalam (in + dem); pada",
+  "in": "w:di; dalam; pada",
+  "informieren": "v:informieren|memberi informasi",
+  "informiert": "v:informieren|memberi informasi (partisip Perfekt)",
+  "ins": "w:ke dalam (in + das)",
+  "insekten": "n:die|serangga (jamak)|Insekt",
+  "ist": "v:sein|adalah; berada",
+  "jacken": "n:die|jaket-jaket|Jacke",
+  "jahre": "n:das|tahun-tahun|Jahr",
+  "jahren": "n:das|tahun (jamak, datif; in einigen Jahren = dalam beberapa tahun)|Jahr",
+  "jeder": "w:setiap; setiap orang",
+  "jetzt": "w:sekarang",
+  "jugendliche": "n:die|para remaja|Jugendliche",
+  "jugendlichen": "n:die|para remaja (bentuk terinfleksi)|Jugendliche",
+  "junge": "w:muda|jung",
+  "kaffee": "n:der|kopi",
+  "kalt": "w:dingin",
+  "kann": "v:können|bisa; dapat (er/sie/es kann)",
+  "kannten": "v:kennen|mengenal (bentuk lampau jamak)",
+  "kaufen": "v:kaufen|membeli",
+  "kaum": "w:hampir tidak",
+  "keinen": "w:tidak ada; bukan satu (akusatif maskulin)",
+  "kilometer": "n:der|kilometer",
+  "kinder": "n:das|anak-anak|Kind",
+  "klassen": "n:die|kelas-kelas|Klasse",
+  "kleine": "w:kecil|klein",
+  "kleinen": "w:kecil|klein",
+  "kleiner": "w:kecil; lebih kecil|klein",
+  "kochen": "v:kochen|memasak",
+  "kommen": "v:kommen|datang",
+  "kommt": "v:kommen|datang (er/sie/es kommt)",
+  "konnten": "v:können|bisa; dapat (bentuk lampau jamak)",
+  "kostet": "v:kosten|berbiaya; harganya (es kostet = dikenakan biaya)",
+  "kranke": "w:sakit|krank",
+  "kunst": "n:die|seni",
+  "kunstwerke": "n:das|karya seni|Kunstwerk",
+  "kälter": "w:lebih dingin|kalt",
+  "köln": "w:Köln (kota di Jerman)",
+  "kölner": "w:dari Köln",
+  "können": "v:können|bisa; dapat",
+  "künstler": "n:der|seniman",
+  "laden": "n:der|toko",
+  "lang": "w:panjang; lama",
+  "lange": "w:lama; panjang|lang",
+  "langsam": "w:pelan; lambat",
+  "lassen": "v:lassen|membiarkan; meninggalkan",
+  "lauf": "n:der|lari; lomba lari",
+  "laufen": "v:laufen|berlari; berjalan",
+  "laut": "w:keras (suara); menurut",
+  "leben": "n:das|kehidupan",
+  "leer": "w:kosong",
+  "lehrer": "n:der|guru",
+  "leicht": "w:mudah; ringan",
+  "leipzig": "w:Leipzig (kota di Jerman)",
+  "lernen": "v:lernen|belajar",
+  "lesen": "v:lesen|membaca",
+  "leute": "n:die|orang-orang|Leute",
+  "liegt": "v:liegen|terletak; berada (er/sie/es liegt)",
+  "läufer": "n:der|pelari",
+  "machen": "v:machen|membuat; melakukan",
+  "macht": "v:machen|membuat; melakukan (er/sie/es macht)",
+  "mal": "w:kali; sekali (zum ersten Mal = untuk pertama kali)",
+  "man": "w:orang; seseorang (kata ganti umum)",
+  "manche": "w:sebagian; beberapa",
+  "manchmal": "w:kadang-kadang",
+  "mannschaft": "n:die|tim",
+  "mannschaften": "n:die|tim-tim|Mannschaft",
+  "mehr": "w:lebih banyak; lagi",
+  "menschen": "n:der|orang-orang|Mensch",
+  "milch": "n:die|susu",
+  "mit": "w:dengan; ikut",
+  "mitarbeiter": "n:der|karyawan",
+  "mitarbeitern": "n:der|para karyawan (datif jamak)|Mitarbeiter",
+  "mitbringen": "v:mitbringen|membawa (serta)",
+  "miteinander": "w:satu sama lain; bersama-sama",
+  "mitgestalten": "v:mitgestalten|ikut membentuk",
+  "mittwoch": "n:der|hari Rabu",
+  "modell": "n:das|model",
+  "modelle": "n:das|model-model|Modell",
+  "moment": "n:der|momen; saat",
+  "motiviert": "w:bersemangat; termotivasi",
+  "museum": "n:das|museum",
+  "musste": "v:müssen|harus (bentuk lampau)",
+  "mussten": "v:müssen|harus (bentuk lampau jamak)",
+  "mädchen": "n:das|anak perempuan",
+  "möchte": "v:möchten|ingin; hendak (er/sie/es möchte)",
+  "möchten": "v:möchten|ingin; hendak",
+  "müll": "n:der|sampah",
+  "mütze": "n:die|peci; topi hangat",
+  "mützen": "n:die|peci; topi hangat (jamak)|Mütze",
+  "nach": "w:menurut; ke; setelah; menuju",
+  "nachbar": "n:der|tetangga",
+  "nachbarn": "n:die|tetangga-tetangga|Nachbar",
+  "namen": "n:der|nama|Name",
+  "natur": "n:die|alam",
+  "neue": "w:baru|neu",
+  "neuen": "w:baru|neu",
+  "neuer": "w:baru|neu",
+  "neues": "w:baru|neu",
+  "nicht": "w:tidak; bukan",
+  "niemand": "w:tidak seorang pun",
+  "noch": "w:masih; lagi",
+  "norden": "n:der|utara",
+  "nur": "w:hanya",
+  "nächste": "w:berikutnya; depan",
+  "oft": "w:sering",
+  "ohne": "w:tanpa",
+  "optimistisch": "w:optimis",
+  "organisatoren": "n:die|penyelenggara (jamak)|Organisator",
+  "ort": "n:der|tempat (vor Ort = di tempat)",
+  "papier": "n:das|kertas",
+  "parkplatz": "n:der|tempat parkir",
+  "parkplätze": "n:die|tempat parkir (jamak)|Parkplatz",
+  "parteien": "n:die|partai-partai|Partei",
+  "pflanzen": "v:pflanzen|menanam",
+  "plan": "n:der|rencana",
+  "plätze": "n:die|tempat-tempat|Platz",
+  "politiker": "n:der|politisi",
+  "politikern": "n:die|para politisi (datif jamak)|Politiker",
+  "pro": "w:per; setiap",
+  "projekt": "n:das|proyek",
+  "prüfung": "n:die|ujian",
+  "prüfungen": "n:die|ujian-ujian|Prüfung",
+  "raum": "n:der|ruang; ruangan",
+  "regelmäßig": "w:secara rutin; teratur",
+  "regierung": "n:die|pemerintah",
+  "renovieren": "v:renovieren|merenovasi",
+  "renoviert": "v:renovieren|merenovasi (partisip Perfekt)",
+  "rezept": "n:das|resep",
+  "rezepte": "n:das|resep-resep|Rezept",
+  "sagen": "v:sagen|berkata; mengatakan",
+  "salz": "n:das|garam",
+  "sammeln": "v:sammeln|mengumpulkan",
+  "sammelt": "v:sammeln|mengumpulkan (er/sie/es sammelt)",
+  "samstag": "n:der|hari Sabtu",
+  "schatten": "n:der|keteduhan; bayangan",
+  "schenkt": "v:schenken|menghadiahkan (er/sie/es schenkt)",
+  "schnee": "n:der|salju",
+  "schneller": "w:lebih cepat|schnell",
+  "schon": "w:sudah",
+  "schule": "n:die|sekolah",
+  "schulen": "n:die|sekolah-sekolah|Schule",
+  "schulgesetz": "n:das|undang-undang sekolah",
+  "schulhof": "n:der|halaman sekolah",
+  "schön": "w:indah; bagus (ganz schön = cukup)",
+  "schüler": "n:die|para siswa|Schüler",
+  "schülern": "n:die|para siswa (datif jamak)|Schüler",
+  "schützen": "v:schützen|melindungi",
+  "spende": "n:die|sumbangan",
+  "spielerin": "n:die|pemain (perempuan)",
+  "straße": "n:die|jalan",
+  "ticket": "n:das|tiket",
+  "vorlesestunde": "n:die|sesi mendongeng",
+  "wetter": "n:das|cuaca",
+  "öffnen": "v:öffnen|membuka",
+  "öffnet": "v:öffnen|membuka (er/sie/es öffnet)",
+  "über": "w:atas; tentang; lebih dari",
+  "übergeben": "v:übergeben|menyerahkan",
+
+  /* Kosakata tambahan untuk teks level B1 */
+  "abstimmen": "v:abstimmen|memberi suara; memutuskan lewat pemungutan suara",
+  "angeboten": "v:anbieten|menawarkan; menyediakan (partisip Perfekt)",
+  "anbieten": "v:anbieten|menawarkan; menyediakan",
+  "ankündigen": "v:ankündigen|mengumumkan",
+  "ankündigte": "v:ankündigen|mengumumkan (bentuk lampau)",
+  "art": "n:die|jenis; cara",
+  "ausgehen": "v:ausgehen|berakhir; keluar",
+  "ausgeht": "v:ausgehen|berakhir; keluar (er/sie/es ausgeht)",
+  "ausgeweitet": "v:ausweiten|memperluas (partisip Perfekt)",
+  "ausweiten": "v:ausweiten|memperluas",
+  "auszuprobieren": "v:ausprobieren|mencoba (bentuk zu + infinitif)",
+  "begegnen": "v:begegnen|bertemu; berjumpa",
+  "bei": "w:di; pada; dekat",
+  "benachteiligt": "w:kurang beruntung; terpinggirkan",
+  "benachteiligten": "w:benachteiligt|kurang beruntung; terpinggirkan",
+  "bereits": "w:sudah",
+  "beraten": "v:beraten|membahas; memberi nasihat",
+  "besondere": "w:besonders|istimewa; khusus",
+  "besonders": "w:terutama; khususnya; sangat",
+  "besonderen": "w:besonders|istimewa; khusus",
+  "besuch": "n:der|kunjungan",
+  "bewohner": "n:der|penduduk",
+  "braucht": "v:brauchen|membutuhkan; perlu (er/sie/es braucht)",
+  "bezahlen": "v:bezahlen|membayar",
+  "bieten": "v:bieten|menawarkan; memberi",
+  "bund": "n:der|pemerintah federal; federasi",
+  "darüber": "w:tentang hal itu; mengenai itu",
+  "davon": "w:dari itu; tentang hal itu",
+  "doch": "w:namun; tetapi",
+  "draußen": "w:di luar",
+  "diese": "w:dieser|ini (feminin/jamak)",
+  "diesem": "w:dieser|ini (datif maskulin/netral)",
+  "einander": "w:satu sama lain",
+  "eigenes": "w:eigen|sendiri; milik sendiri",
+  "endgültig": "w:final; definitif",
+  "endgültige": "w:endgültig|final; definitif",
+  "entstand": "v:entstehen|tercipta; muncul (bentuk lampau)",
+  "entsteht": "v:entstehen|tercipta; muncul",
+  "erleichterung": "n:die|kemudahan; kelegaan",
+  "erster": "w:erst|pertama",
+  "erhalten": "v:erhalten|mendapatkan",
+  "erwartet": "v:erwarten|menunggu; mengharapkan (partisip Perfekt)",
+  "erwarten": "v:erwarten|menunggu; mengharapkan",
+  "finanzieren": "v:finanzieren|membiayai",
+  "finanziert": "v:finanzieren|membiayai (partisip Perfekt)",
+  "gegründet": "v:gründen|mendirikan (partisip Perfekt)",
+  "gelten": "v:gelten|dianggap; berlaku",
+  "gemeinschaftlich": "w:secara bersama; bersama-sama",
+  "getroffen": "v:treffen|mengambil (partisip Perfekt; eine Entscheidung treffen)",
+  "gilt": "v:gelten|dianggap; berlaku (er/sie/es gilt)",
+  "gründen": "v:gründen|mendirikan",
+  "große": "w:groß|besar; hebat",
+  "halten": "v:halten|menganggap; memegang",
+  "hält": "v:halten|menganggap; memegang (er/sie/es hält)",
+  "hatte": "v:haben|mempunyai (bentuk lampau tunggal)",
+  "hatten": "v:haben|mempunyai (bentuk lampau jamak)",
+  "jahr": "n:das|tahun",
+  "jemand": "w:seseorang",
+  "jemanden": "w:jemand|seseorang (akusatif)",
+  "jedoch": "w:namun; meskipun demikian",
+  "kleinere": "w:klein|lebih kecil",
+  "konnte": "v:können|bisa; dapat (bentuk lampau tunggal)",
+  "kündigte": "v:ankündigen|mengumumkan (bentuk lampau)",
+  "künftig": "w:ke depan; nantinya",
+  "lehrkräfte": "n:die|para guru|Lehrkraft",
+  "lesung": "n:die|pembacaan (sidang)",
+  "mehrheit": "n:die|mayoritas",
+  "möglicherweise": "w:mungkin; barangkali",
+  "muss": "v:müssen|harus (er/sie/es muss)",
+  "nachfragen": "v:nachfragen|menanyakan; meminta informasi",
+  "nachgefragt": "v:nachfragen|menanyakan; meminta informasi (partisip Perfekt)",
+  "nehmen": "v:nehmen|mengambil; membawa",
+  "nun": "w:kini; sekarang",
+  "ob": "w:apakah",
+  "obwohl": "w:meskipun; walaupun",
+  "öffnungszeiten": "n:die|jam buka (jamak)|Öffnungszeit",
+  "räume": "n:der|ruang-ruang|Raum",
+  "region": "n:die|daerah",
+  "regionen": "n:die|daerah-daerah|Region",
+  "ruhe": "n:die|ketenangan; ketenangan",
+  "seit": "w:sejak",
+  "schülerinnen": "n:die|siswa-siswa perempuan|Schülerin",
+  "sollten": "v:sollen|sebaiknya (bentuk lampau/konjunktiv II)",
+  "stattfinden": "v:stattfinden|berlangsung",
+  "teilnehmen": "v:teilnehmen|mengikuti",
+  "unabhängig": "w:terlepas; independen",
+  "unterwegs": "w:di luar rumah; dalam perjalanan",
+  "vergangenen": "w:vergangen|lalu; terakhir",
+  "vom": "w:dari (von + dem)",
+  "volljährig": "w:dewasa; cukup umur",
+  "vorbeikommen": "v:vorbeikommen|mampir",
+  "vorgeschlagen": "v:vorschlagen|mengusulkan (partisip Perfekt)",
+  "vorschlagen": "v:vorschlagen|mengusulkan",
+  "vorgestellt": "v:vorstellen|memperkenalkan; membayangkan (partisip Perfekt)",
+  "vorstellen": "v:vorstellen|memperkenalkan; membayangkan",
+  "was": "w:apa; yang; sesuatu yang",
+  "weise": "n:die|cara",
+  "weiterhin": "w:selanjutnya; tetap",
+  "wie": "w:bagaimana; seperti; seperti yang",
+  "wer": "w:siapa; barangsiapa",
+  "werk": "n:das|karya",
+  "werke": "n:das|karya-karya|Werk",
+  "werden": "v:werden|menjadi; akan",
+  "worden": "v:werden|(kata bantu pasif, partisip Perfekt)",
+  "wurde": "v:werden|(bentuk lampau; kata bantu pasif)",
+  "wissenschaftler": "n:der|ilmuwan",
+  "wochen": "n:die|minggu-minggu|Woche",
+  "zahlreiche": "w:zahlreich|banyak",
+  "zunächst": "w:pertama-tama; sementara itu",
+  "zwar": "w:memang; sungguh"
+};
+
+const KATEGORI = [
+  { slug: 'startseite', de: 'Startseite', id: 'Beranda', deskripsi: 'Semua berita Jerman sederhana, diurutkan dari yang terbaru. Pilih kategori di sidebar atau mulai dari berita terbaru.' },
+  { slug: 'politik', de: 'Politik', id: 'Politik', deskripsi: 'Keputusan, pemilihan, dan kehidupan bernegara di Jerman.' },
+  { slug: 'gesellschaft', de: 'Gesellschaft', id: 'Masyarakat', deskripsi: 'Komunitas, sekolah, keluarga, dan kehidupan sehari-hari.' },
+  { slug: 'wirtschaft', de: 'Wirtschaft', id: 'Ekonomi', deskripsi: 'Perusahaan, pekerjaan, uang, dan kegiatan ekonomi.' },
+  { slug: 'kultur', de: 'Kultur', id: 'Budaya', deskripsi: 'Seni, museum, buku, musik, dan tradisi.' },
+  { slug: 'sport', de: 'Sport', id: 'Olahraga', deskripsi: 'Pertandingan, klub, dan cerita dari dunia olahraga.' },
+  { slug: 'wissenschaft', de: 'Wissenschaft', id: 'Ilmu Pengetahuan', deskripsi: 'Penemuan, penelitian, dan teknologi untuk masa depan.' },
+  { slug: 'wetter', de: 'Wetter', id: 'Cuaca', deskripsi: 'Prakiraan cuaca, musim, dan tips menghadapi cuaca.' }
+];
+
+const PETA_KATEGORI = {};
+KATEGORI.forEach(function (k) { PETA_KATEGORI[k.slug] = k; });
+
+const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const LEVEL_VALID = ['A1', 'A2', 'B1'];
+const KECEPATAN_SUARA = { normal: 1, lambat: 0.65 };
+const KUNCI_SIMPAN = {
+  level: 'niseulernen_level',
+  tema: 'niseulernen_tema',
+  dibaca: 'niseulernen_dibaca',
+  kata: 'niseulernen_kata',
+  kecepatan: 'niseulernen_kecepatan',
+  menu: 'niseulernen_menu_ciut'
+};
+
+// Data tertanam hanya ada pada berkas HTML tunggal (nachricht.html).
+const DATA_TERTANAM = Array.isArray(window.__BERITA_DATA__) ? window.__BERITA_DATA__ : null;
+
+/* ---------- 2. Utilitas umum & penyimpanan ---------- */
+
+function bacaPenyimpanan(kunci, cadangan) {
+  try {
+    const nilai = window.localStorage.getItem(kunci);
+    return nilai === null ? cadangan : nilai;
+  } catch (galat) {
+    return cadangan;
+  }
+}
+
+function tulisPenyimpanan(kunci, nilai) {
+  try { window.localStorage.setItem(kunci, String(nilai)); } catch (galat) { /* penyimpanan tidak tersedia */ }
+}
+
+function bacaJsonPenyimpanan(kunci, cadangan) {
+  const mentah = bacaPenyimpanan(kunci, '');
+  if (!mentah) return cadangan;
+  try {
+    const hasil = JSON.parse(mentah);
+    return hasil === null || typeof hasil !== 'object' ? cadangan : hasil;
+  } catch (galat) {
+    return cadangan;
+  }
+}
+
+function esc(nilai) {
+  return String(nilai === null || nilai === undefined ? '' : nilai).replace(/[&<>"']/g, function (huruf) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[huruf];
+  });
+}
+
+function normalKata(teks) {
+  return String(teks || '').toLocaleLowerCase('de-DE').replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '').trim();
+}
+
+function normalCari(teks) {
+  return String(teks || '').toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function ikon(nama) {
+  return '<svg class="ikon" aria-hidden="true"><use href="#ikon-' + nama + '"></use></svg>';
+}
+
+function labelKategori(slug) {
+  return PETA_KATEGORI[slug] || { slug: slug, de: slug || 'Startseite', id: slug || 'Beranda', deskripsi: '' };
+}
+
+/* ---------- 3. State aplikasi ---------- */
+
+const levelTersimpan = bacaPenyimpanan(KUNCI_SIMPAN.level, 'A1');
+const state = {
+  berita: [],
+  level: LEVEL_VALID.indexOf(levelTersimpan) !== -1 ? levelTersimpan : 'A1',
+  tema: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  pencarian: '',
+  cariTerbuka: false,
+  dibaca: new Set(),
+  kata: [],
+  indeksKartu: 0,
+  itemAktif: null,
+  tooltip: null,
+  menuCiut: bacaPenyimpanan(KUNCI_SIMPAN.menu, '0') === '1',
+  rute: { nama: 'katalog', slug: 'startseite', id: null },
+  suara: {
+    aktif: false,
+    jenis: null,
+    teks: '',
+    ucapan: null,
+    kecepatan: bacaPenyimpanan(KUNCI_SIMPAN.kecepatan, 'normal') === 'lambat' ? 'lambat' : 'normal'
+  }
+};
+
+// Muat daftar artikel yang sudah dibaca dan kosakata tersimpan.
+(function muatStateLokal() {
+  const dibaca = bacaJsonPenyimpanan(KUNCI_SIMPAN.dibaca, []);
+  if (Array.isArray(dibaca)) {
+    dibaca.forEach(function (id) { if (typeof id === 'string' && id) state.dibaca.add(id); });
+  }
+  const kata = bacaJsonPenyimpanan(KUNCI_SIMPAN.kata, []);
+  if (Array.isArray(kata)) {
+    state.kata = kata.filter(function (w) {
+      return w && typeof w === 'object' && typeof w.key === 'string' && typeof w.de === 'string' && typeof w.arti === 'string';
+    }).map(function (w) {
+      return {
+        key: w.key,
+        de: w.de,
+        artikel: typeof w.artikel === 'string' ? w.artikel : '',
+        arti: w.arti,
+        dasar: typeof w.dasar === 'string' ? w.dasar : '',
+        artikelId: typeof w.artikelId === 'string' ? w.artikelId : '',
+        judul: typeof w.judul === 'string' ? w.judul : '',
+        disimpanPada: Number(w.disimpanPada) || 0
+      };
+    });
+  }
+})();
+
+/* ---------- 4. Referensi elemen DOM ---------- */
+
+const dom = {
+  topbar: document.getElementById('topbar'),
+  tombolMenu: document.getElementById('tombolMenu'),
+  tombolCari: document.getElementById('tombolCari'),
+  tombolTema: document.getElementById('tombolTema'),
+  panelCari: document.getElementById('panelCari'),
+  inputCari: document.getElementById('inputCari'),
+  hapusCari: document.getElementById('hapusCari'),
+  overlay: document.getElementById('overlay'),
+  appShell: document.getElementById('appShell'),
+  sidebar: document.getElementById('sidebar'),
+  tutupSidebar: document.getElementById('tutupSidebar'),
+  navKategori: document.getElementById('navKategori'),
+  navWoerter: document.getElementById('navWoerter'),
+  sidebarProgres: document.getElementById('sidebarProgres'),
+  konten: document.getElementById('konten'),
+  tooltip: document.getElementById('tooltipKata'),
+  tooltipJudul: document.getElementById('tooltipKataJudul'),
+  tooltipMeta: document.getElementById('tooltipKataMeta'),
+  tooltipArti: document.getElementById('tooltipKataArti'),
+  tooltipSimpan: document.getElementById('tooltipSimpan'),
+  tutupTooltip: document.getElementById('tutupTooltip'),
+  toast: document.getElementById('toast')
+};
+
+/* ---------- 5. Kamus & pencarian arti kata ---------- */
+
+function uraikanNilaiKamus(nilai) {
+  if (typeof nilai !== 'string') return null;
+  if (nilai.indexOf('n:') === 0) {
+    const bagian = nilai.slice(2).split('|');
+    return { jenis: 'noun', artikel: bagian[0] || '', arti: bagian[1] || '', lemma: bagian[2] || null, dasar: '' };
+  }
+  if (nilai.indexOf('v:') === 0) {
+    const bagian = nilai.slice(2).split('|');
+    return { jenis: 'verb', artikel: '', arti: bagian[1] || '', lemma: null, dasar: bagian[0] || '' };
+  }
+  const mentah = nilai.indexOf('w:') === 0 ? nilai.slice(2) : nilai;
+  const bagian = mentah.split('|');
+  if (bagian.length > 1) {
+    return { jenis: 'other', artikel: '', arti: bagian[1] || '', lemma: bagian[0] || null, dasar: '' };
+  }
+  return { jenis: 'other', artikel: '', arti: bagian[0] || '', lemma: null, dasar: '' };
+}
+
+const KAMUS = {};
+Object.keys(KAMUS_MENTAH).forEach(function (kata) {
+  const entri = uraikanNilaiKamus(KAMUS_MENTAH[kata]);
+  if (entri) KAMUS[kata] = entri;
+});
+
+/**
+ * Cari arti sebuah kata. Urutan: kamus umum → kosakata artikel →
+ * glosarium tambahan pada item berita (opsional).
+ */
+function cariKamus(kata) {
+  const kunci = normalKata(kata);
+  if (KAMUS[kunci]) return KAMUS[kunci];
+
+  const item = state.itemAktif;
+  if (item) {
+    const kosakata = Array.isArray(item.kosakata) ? item.kosakata : [];
+    const cocok = kosakata.find(function (v) { return normalKata(v.de) === kunci; });
+    if (cocok) {
+      const dasar = KAMUS[kunci] || {};
+      return {
+        jenis: cocok.artikel ? 'noun' : (dasar.dasar ? 'verb' : 'other'),
+        artikel: cocok.artikel || dasar.artikel || '',
+        arti: cocok.id || dasar.arti || '',
+        lemma: dasar.lemma || null,
+        dasar: dasar.dasar || ''
+      };
+    }
+    const glosarium = item.glosarium || item.glossar;
+    if (glosarium && typeof glosarium === 'object') {
+      const nilai = glosarium[kata] || glosarium[kunci];
+      const entri = uraikanNilaiKamus(nilai);
+      if (entri) return entri;
+      if (nilai && typeof nilai === 'object') {
+        return {
+          jenis: nilai.artikel ? 'noun' : (nilai.dasar ? 'verb' : 'other'),
+          artikel: String(nilai.artikel || ''),
+          arti: String(nilai.arti || nilai.id || ''),
+          lemma: nilai.lemma || null,
+          dasar: String(nilai.dasar || '')
+        };
+      }
+    }
+  }
+
+  return { jenis: 'unknown', artikel: '', arti: 'Arti kata ini belum tersedia di kamus.', lemma: null, dasar: '' };
+}
+
+/** Ubah kata yang diklik + entri kamus menjadi objek kata siap simpan. */
+function buatObjekKata(kataAsli, entri) {
+  const item = state.itemAktif;
+  const sumber = { artikelId: item ? item.id : '', judul: item ? item.judul : '' };
+
+  if (entri.artikel) {
+    const lemma = entri.lemma || kataAsli;
+    return Object.assign({
+      key: normalKata(lemma),
+      de: entri.artikel + ' ' + lemma,
+      artikel: entri.artikel,
+      arti: entri.arti,
+      dasar: ''
+    }, sumber);
+  }
+  if (entri.dasar) {
+    return Object.assign({
+      key: normalKata(entri.dasar),
+      de: entri.dasar,
+      artikel: '',
+      arti: entri.arti,
+      dasar: entri.dasar
+    }, sumber);
+  }
+  const lemma = entri.lemma || kataAsli;
+  return Object.assign({
+    key: normalKata(lemma),
+    de: entri.lemma || kataAsli,
+    artikel: '',
+    arti: entri.arti,
+    dasar: ''
+  }, sumber);
+}
+
+/** Ubah satu item kosakata dari JSON menjadi objek kata siap simpan. */
+function objekDariKosakata(v, item) {
+  const kunci = normalKata(v.de);
+  const info = KAMUS[kunci] || {};
+  const artikel = String(v.artikel || info.artikel || '');
+  return {
+    key: kunci,
+    de: artikel ? artikel + ' ' + v.de : v.de,
+    artikel: artikel,
+    arti: String(v.id || info.arti || ''),
+    dasar: info.dasar || '',
+    artikelId: item ? item.id : '',
+    judul: item ? item.judul : ''
+  };
+}
+
+function metaKata(entri, kataAsli) {
+  if (!entri || entri.jenis === 'unknown') return 'Kosakata baru';
+  if (entri.artikel) {
+    let teks = 'Kata benda · artikel: ' + entri.artikel;
+    if (entri.lemma && normalKata(entri.lemma) !== normalKata(kataAsli)) teks += ' · bentuk dasar: ' + entri.lemma;
+    return teks;
+  }
+  if (entri.dasar) return 'Kata kerja · bentuk dasar: ' + entri.dasar;
+  if (entri.lemma && normalKata(entri.lemma) !== normalKata(kataAsli)) return 'Bentuk dasar: ' + entri.lemma;
+  return 'Kosakata';
+}
+/* ---------- 6. Pemuatan & normalisasi data ---------- */
+
+async function muatBerita() {
+  if (DATA_TERTANAM) return DATA_TERTANAM;
+  if (window.location.protocol === 'file:') {
+    const galat = new Error('fetch-file');
+    galat.kode = 'fetch-file';
+    throw galat;
+  }
+  const respons = await fetch('data/berita.json', { cache: 'no-store' });
+  if (!respons.ok) throw new Error('HTTP ' + respons.status);
+  const data = await respons.json();
+  if (!Array.isArray(data)) throw new Error('Format data/berita.json harus berupa array.');
+  return data;
+}
+
+function normalisasiData(data) {
+  return data.filter(function (item) {
+    return item && typeof item === 'object' && typeof item.id === 'string' && item.id.trim() !== '';
+  }).map(function (item) {
+    const kosakata = Array.isArray(item.kosakata) ? item.kosakata.filter(function (v) {
+      return v && typeof v === 'object' && v.de;
+    }).map(function (v) {
+      return { de: String(v.de), artikel: String(v.artikel || ''), id: String(v.id || '') };
+    }) : [];
+
+    const kuis = Array.isArray(item.kuis) ? item.kuis.filter(function (q) {
+      return q && typeof q === 'object' && Array.isArray(q.pilihan) && q.pilihan.length > 0;
+    }).map(function (q) {
+      const pilihan = q.pilihan.map(String);
+      let jawaban = Number(q.jawaban);
+      if (!Number.isInteger(jawaban) || jawaban < 0 || jawaban >= pilihan.length) jawaban = 0;
+      return { tanya: String(q.tanya || ''), pilihan: pilihan, jawaban: jawaban };
+    }) : [];
+
+    const teksB1 = String(item.teks_b1 || item.teks_a2 || item.teks_a1 || '');
+    const teksA2 = String(item.teks_a2 || item.teks_b1 || item.teks_a1 || '');
+    const teksA1 = String(item.teks_a1 || item.teks_a2 || item.teks_b1 || '');
+
+    return Object.assign({}, item, {
+      id: String(item.id).trim(),
+      kategori: String(item.kategori || 'startseite').trim().toLowerCase(),
+      judul: String(item.judul || 'Tanpa judul'),
+      gambar: String(item.gambar || ''),
+      tanggal: String(item.tanggal || ''),
+      teks_a1: teksA1,
+      teks_a2: teksA2,
+      teks_b1: teksB1,
+      terjemahan_id: Array.isArray(item.terjemahan_id) ? item.terjemahan_id.map(String) : [],
+      kosakata: kosakata,
+      kuis: kuis
+    });
+  });
+}
+
+function ambilTeks(item, level) {
+  if (!item) return '';
+  if (level === 'B1') return item.teks_b1 || item.teks_a2 || item.teks_a1 || '';
+  if (level === 'A2') return item.teks_a2 || item.teks_b1 || item.teks_a1 || '';
+  return item.teks_a1 || item.teks_a2 || item.teks_b1 || '';
+}
+
+function tanggalKeAngka(nilai) {
+  const cocok = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(nilai || ''));
+  if (cocok) return Date.UTC(Number(cocok[1]), Number(cocok[2]) - 1, Number(cocok[3]));
+  const waktu = Date.parse(nilai);
+  return Number.isNaN(waktu) ? 0 : waktu;
+}
+
+function formatTanggal(nilai) {
+  const cocok = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(nilai || ''));
+  if (!cocok) return String(nilai || 'Tanpa tanggal');
+  const bulan = BULAN[Number(cocok[2]) - 1] || cocok[2];
+  return Number(cocok[3]) + ' ' + bulan + ' ' + cocok[1];
+}
+
+function urutkanBerita(daftar) {
+  return daftar.slice().sort(function (a, b) {
+    return tanggalKeAngka(b.tanggal) - tanggalKeAngka(a.tanggal) || a.judul.localeCompare(b.judul, 'de');
+  });
+}
+
+function daftarKalimat(teks) {
+  const rapi = String(teks || '').replace(/\s+/g, ' ').trim();
+  if (!rapi) return [];
+  const hasil = rapi.match(/[^.!?]+[.!?]+/g);
+  return (hasil || [rapi]).map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+/** Ringkasan kartu: 4 kalimat untuk A1, 3 kalimat untuk A2 dan B1. */
+function buatRingkasan(teks, level) {
+  const kalimat = daftarKalimat(teks);
+  const jumlah = level === 'A1' ? 4 : 3;
+  return kalimat.slice(0, jumlah).join(' ') || String(teks || '').trim();
+}
+
+function jumlahKata(teks) {
+  const cocok = String(teks || '').match(/[\p{L}\d]+/gu);
+  return cocok ? cocok.length : 0;
+}
+
+function waktuBaca(teks) {
+  return Math.max(1, Math.ceil(jumlahKata(teks) / 120));
+}
+
+/** Alamat gambar artikel. "path" berasal dari properti "gambar" di data berita (tautan internet). */
+function gambarUrl(path, judul) {
+  if (path) return path;
+  const label = esc(String(judul || 'Nachrichteniseu').slice(0, 42));
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">' +
+    '<rect width="1200" height="675" fill="#f0f0f0"/>' +
+    '<text x="600" y="350" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#666666">Nachrichteniseu</text>' +
+    '<text x="600" y="400" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#888888">' + label + '</text></svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+/**
+ * Ubah teks Jerman menjadi HTML. Setiap kata menjadi <button class="kata">
+ * sehingga bisa diklik untuk membuka tooltip arti.
+ */
+function renderKata(teks) {
+  const sumber = String(teks || '');
+  const pola = /\p{L}+(?:-\p{L}+)*|\d+/gu;
+  let html = '';
+  let posisi = 0;
+  let cocok;
+  while ((cocok = pola.exec(sumber)) !== null) {
+    html += esc(sumber.slice(posisi, cocok.index));
+    html += '<button type="button" class="kata" data-kata="' + esc(cocok[0]) + '" aria-label="Lihat arti kata ' + esc(cocok[0]) + '">' + esc(cocok[0]) + '</button>';
+    posisi = cocok.index + cocok[0].length;
+  }
+  html += esc(sumber.slice(posisi));
+  return html;
+}
+
+function cocokPencarian(item, kueri) {
+  const kunci = normalCari(kueri).trim();
+  if (!kunci) return true;
+  const info = labelKategori(item.kategori);
+  const bagian = [
+    item.judul, item.teks_a1, item.teks_a2, item.teks_b1, info.de, info.id,
+    (item.kosakata || []).map(function (v) { return v.de + ' ' + v.id; }).join(' '),
+    (item.terjemahan_id || []).join(' ')
+  ];
+  return normalCari(bagian.join(' ')).indexOf(kunci) !== -1;
+}
+
+/* ---------- 7. Progres belajar ---------- */
+
+function hitungProgres() {
+  const total = state.berita.length;
+  const dibaca = state.berita.reduce(function (jumlah, item) {
+    return jumlah + (state.dibaca.has(item.id) ? 1 : 0);
+  }, 0);
+  return {
+    total: total,
+    dibaca: dibaca,
+    kata: state.kata.length,
+    persen: total > 0 ? Math.round((dibaca / total) * 100) : 0
+  };
+}
+
+function teksProgres(p) {
+  if (p.total === 0) return 'Belum ada berita untuk dipelajari.';
+  if (p.dibaca === 0) return 'Mulai dari satu berita pendek. Klik kata untuk melihat arti, lalu simpan kosakata baru.';
+  if (p.dibaca >= p.total) return 'Semua berita sudah dibaca. Ulangi kosakata di Meine Wörter agar makin ingat!';
+  const sisa = p.total - p.dibaca;
+  return 'Bagus! Tinggal ' + sisa + ' berita lagi. Baca satu artikel pendek setiap hari agar kosakata makin kuat.';
+}
+
+function perbaruiProgres() {
+  const p = hitungProgres();
+
+  document.querySelectorAll('[data-badge-kata]').forEach(function (el) {
+    el.textContent = String(p.kata);
+  });
+
+  if (dom.sidebarProgres) {
+    dom.sidebarProgres.innerHTML =
+      '<p class="progres-mini__judul">' + ikon('buku') + ' Progres belajar</p>' +
+      '<div class="progres-mini__baris"><span>Artikel dibaca</span><strong>' + p.dibaca + ' / ' + p.total + '</strong></div>' +
+      '<div class="progres-baris" role="progressbar" aria-label="Artikel yang sudah dibaca" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.dibaca + '"><span style="width:' + p.persen + '%"></span></div>' +
+      '<div class="progres-mini__baris"><span>Kata disimpan</span><strong>' + p.kata + '</strong></div>';
+  }
+
+  const angkaDibaca = document.getElementById('angkaDibaca');
+  if (angkaDibaca) {
+    angkaDibaca.textContent = p.dibaca + '/' + p.total;
+    const angkaKata = document.getElementById('angkaKata');
+    if (angkaKata) angkaKata.textContent = String(p.kata);
+    const bar = document.getElementById('progresBar');
+    if (bar) bar.style.width = p.persen + '%';
+    const info = document.getElementById('progresInfo');
+    if (info) info.textContent = teksProgres(p);
+  }
+}
+
+/* ---------- 8. Render katalog & kartu ---------- */
+
+function kartuHTML(item) {
+  const teks = ambilTeks(item, state.level);
+  const info = labelKategori(item.kategori);
+  const sudahDibaca = state.dibaca.has(item.id);
+  const ringkasan = buatRingkasan(teks, state.level);
+  return '<a class="kartu" href="#/artikel/' + encodeURIComponent(item.id) + '" aria-label="Baca berita: ' + esc(item.judul) + '">' +
+    '<div class="kartu__media">' +
+      '<img src="' + esc(gambarUrl(item.gambar, item.judul)) + '" alt="" loading="lazy" width="640" height="400">' +
+      '<span class="kartu__kategori">' + esc(info.de) + '</span>' +
+      (sudahDibaca ? '<span class="kartu__dibaca">' + ikon('centang') + ' Sudah dibaca</span>' : '') +
+    '</div>' +
+    '<div class="kartu__isi">' +
+      '<span class="aksen-garis" aria-hidden="true"></span>' +
+      '<h2 class="kartu__judul">' + esc(item.judul) + '</h2>' +
+      '<p class="kartu__ringkasan">' + esc(ringkasan) + '</p>' +
+      '<div class="kartu__kaki">' +
+        '<time datetime="' + esc(item.tanggal) + '">' + esc(formatTanggal(item.tanggal)) + '</time>' +
+        '<span>' + ikon('jam') + ' ± ' + waktuBaca(teks) + ' menit</span>' +
+        '<span class="kartu__baca">Baca ' + ikon('panah-kanan') + '</span>' +
+      '</div>' +
+    '</div>' +
+  '</a>';
+}
+
+function renderPembuka() {
+  const p = hitungProgres();
+  const terbaru = urutkanBerita(state.berita)[0];
+  return '<section class="pembuka">' +
+    '<div class="pembuka__teks">' +
+      '<span class="eyebrow">Niseulernen · Deutsch lesen</span>' +
+      '<h1>Nachrichten lesen. Deutsch lernen.</h1>' +
+      '<p>Berita Jerman sederhana untuk latihan membaca dan kosakata level A1–B1. Klik kata mana pun untuk melihat arti, dengarkan teksnya, lalu uji pemahaman dengan kuis singkat.</p>' +
+      '<div class="pembuka__aksi">' +
+        (terbaru ? '<a class="tombol tombol--utama" href="#/artikel/' + encodeURIComponent(terbaru.id) + '">Mulai membaca ' + ikon('panah-kanan') + '</a>' : '') +
+        '<a class="tombol tombol--hantu" href="#/woerter">' + ikon('bookmark') + ' Meine Wörter</a>' +
+      '</div>' +
+    '</div>' +
+    '<aside class="progres-kartu" aria-label="Progres belajar">' +
+      '<div class="progres-kartu__atas"><span class="eyebrow">Progres belajar</span><span class="level-chip">Level ' + state.level + '</span></div>' +
+      '<div class="statistik">' +
+        '<div class="statistik__item"><span class="statistik__angka" id="angkaDibaca">' + p.dibaca + '/' + p.total + '</span><span class="statistik__label">Artikel dibaca</span></div>' +
+        '<div class="statistik__item"><span class="statistik__angka" id="angkaKata">' + p.kata + '</span><span class="statistik__label">Kata disimpan</span></div>' +
+      '</div>' +
+      '<div class="progres-baris" role="progressbar" aria-label="Artikel yang sudah dibaca" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.dibaca + '"><span id="progresBar" style="width:' + p.persen + '%"></span></div>' +
+      '<p class="progres-info" id="progresInfo">' + esc(teksProgres(p)) + '</p>' +
+    '</aside>' +
+  '</section>';
+}
+
+function renderKepalaKatalog(slug, jumlah, kueri) {
+  if (kueri) {
+    return '<header class="kepala-katalog">' +
+      '<div><span class="eyebrow">Pencarian</span><h1>Hasil untuk “' + esc(kueri) + '”</h1>' +
+      '<p>Pencarian mencakup semua kategori. Gunakan kata kunci bahasa Jerman atau Indonesia.</p></div>' +
+      '<span class="jumlah-berita">' + jumlah + ' berita</span></header>';
+  }
+  const info = labelKategori(slug);
+  return '<header class="kepala-katalog">' +
+    '<div><span class="eyebrow">Rubrik</span><h1>' + esc(info.de) + '</h1>' +
+    '<p>' + esc(info.deskripsi) + '</p></div>' +
+    '<span class="jumlah-berita">' + jumlah + ' berita</span></header>';
+}
+
+function renderKosong(kueri) {
+  if (kueri) {
+    return '<div class="kosong">' +
+      '<h2>Tidak ada berita yang cocok</h2>' +
+      '<p>Belum ada berita untuk kata kunci <strong>“' + esc(kueri) + '”</strong>. Coba kata lain, misalnya <em>Schule</em>, <em>Wetter</em>, atau <em>sekolah</em>.</p>' +
+      '<button type="button" class="tombol tombol--utama" data-aksi="hapus-cari">' + ikon('tutup') + ' Hapus pencarian</button></div>';
+  }
+  return '<div class="kosong">' +
+    '<h2>Belum ada berita di kategori ini</h2>' +
+    '<p>Tambahkan item baru dengan kategori ini di <code>data/berita.json</code>, lalu muat ulang halaman.</p>' +
+    '<a class="tombol tombol--utama" href="#/tab/startseite" data-tab-link>Kembali ke Startseite</a></div>';
+}
+
+function renderKatalog(slug) {
+  state.itemAktif = null;
+  hentikanSuara(true);
+  tutupTooltip();
+
+  const info = labelKategori(slug);
+  const kueri = state.pencarian.trim();
+  let daftar = state.berita.slice();
+  if (slug !== 'startseite') daftar = daftar.filter(function (it) { return it.kategori === slug; });
+  if (kueri) daftar = daftar.filter(function (it) { return cocokPencarian(it, kueri); });
+  daftar = urutkanBerita(daftar);
+
+  let html = '';
+  if (slug === 'startseite' && !kueri) {
+    html += renderPembuka();
+    html += '<div class="judul-bagian"><h2>Berita terbaru</h2><span>' + daftar.length + ' berita · Level ' + state.level + '</span></div>';
+  } else {
+    html += renderKepalaKatalog(slug, daftar.length, kueri);
+    if (daftar.length) {
+      html += '<div class="judul-bagian"><h2>' + (kueri ? 'Berita yang cocok' : 'Terbaru di ' + esc(info.de)) + '</h2><span>Level ' + state.level + ' · ' + daftar.length + ' berita</span></div>';
+    }
+  }
+
+  if (daftar.length) {
+    html += '<div class="grid-berita">' + daftar.map(kartuHTML).join('') + '</div>';
+  } else {
+    html += renderKosong(kueri);
+  }
+
+  dom.konten.innerHTML = '<section class="katalog" aria-label="Daftar berita">' + html + '</section>';
+}
+
+
+/* ---------- 9. Render halaman artikel ---------- */
+
+function atributKata(obj) {
+  return 'data-simpan-key="' + esc(obj.key) + '" data-de="' + esc(obj.de) + '" data-artikel="' + esc(obj.artikel) + '"' +
+    ' data-arti="' + esc(obj.arti) + '" data-dasar="' + esc(obj.dasar) + '" data-artikel-id="' + esc(obj.artikelId || '') + '"' +
+    ' data-judul="' + esc(obj.judul || '') + '"';
+}
+
+function kataTersimpan(kunci) {
+  return state.kata.some(function (w) { return w.key === kunci; });
+}
+
+function tombolSimpanHTML(obj) {
+  const ada = kataTersimpan(obj.key);
+  return '<button type="button" class="tombol-simpan' + (ada ? ' tersimpan' : '') + '" ' + atributKata(obj) +
+    ' aria-pressed="' + ada + '" title="' + (ada ? 'Klik untuk menghapus dari Meine Wörter' : 'Simpan ke Meine Wörter') + '">' +
+    ikon('bookmark') + '<span class="tombol-simpan__teks">' + (ada ? 'Tersimpan' : 'Simpan kata') + '</span></button>';
+}
+
+/** Satu paragraf Jerman. Terjemahan Indonesia disimpan tersembunyi dan dibuka oleh satu tombol di atas teks. */
+function renderParagraf(teks, terjemahan, nomor) {
+  const idTerjemahan = 'terjemahan-' + nomor;
+  let html = '<div class="paragraf">' +
+    '<p class="paragraf__de">' + renderKata(teks) + '</p>';
+  if (terjemahan) {
+    html += '<p class="paragraf__id" id="' + idTerjemahan + '" hidden>' + esc(terjemahan) + '</p>';
+  }
+  html += '</div>';
+  return html;
+}
+
+/** Satu tombol terjemahan untuk seluruh artikel (semua paragraf sekaligus). */
+function renderTombolTerjemahan(adaTerjemahan) {
+  if (!adaTerjemahan) return '';
+  return '<div class="terjemahan-baris">' +
+    '<button type="button" class="tombol-terjemahan" data-terjemahan-semua aria-expanded="false">' +
+      ikon('terjemahan') + '<span>Tampilkan terjemahan bahasa Indonesia</span></button>' +
+    '<span class="terjemahan-baris__info">Untuk seluruh paragraf</span>' +
+  '</div>';
+}
+
+function renderPemutar() {
+  const normalAktif = state.suara.kecepatan === 'normal';
+  return '<section class="pemutar" aria-label="Dengarkan judul dan artikel">' +
+    '<div class="pemutar__info"><span class="pemutar__ikon">' + ikon('volume') + '</span>' +
+      '<div><strong>Dengarkan</strong><small>Suara bahasa Jerman (de-DE) · versi ' + state.level + '</small></div></div>' +
+    '<div class="pemutar__aksi">' +
+      '<button type="button" class="tombol tombol--suara" data-suara="judul">' + ikon('volume') + '<span class="tombol__teks">Dengarkan judul</span></button>' +
+      '<button type="button" class="tombol tombol--suara" data-suara="artikel">' + ikon('volume') + '<span class="tombol__teks">Dengarkan artikel</span></button>' +
+      '<button type="button" class="tombol tombol--stop" data-suara="berhenti" hidden>' + ikon('stop') + ' Berhenti</button>' +
+      '<div class="kecepatan" role="group" aria-label="Kecepatan suara">' +
+        '<button type="button" data-kecepatan="normal" class="' + (normalAktif ? 'aktif' : '') + '" aria-pressed="' + normalAktif + '">Normal</button>' +
+        '<button type="button" data-kecepatan="lambat" class="' + (!normalAktif ? 'aktif' : '') + '" aria-pressed="' + (!normalAktif) + '">Lambat</button>' +
+      '</div>' +
+    '</div>' +
+    '<p class="pemutar__status" id="statusSuara" role="status" aria-live="polite">Pilih judul atau artikel untuk mulai mendengar.</p>' +
+  '</section>';
+}
+
+function renderKosakata(item) {
+  const daftar = item.kosakata || [];
+  if (!daftar.length) return '';
+  const butir = daftar.map(function (v) {
+    const obj = objekDariKosakata(v, item);
+    return '<li class="kosakata__item">' +
+      '<div class="kosakata__teks"><span class="kosakata__de">' + esc(obj.artikel ? obj.artikel + ' ' + v.de : obj.de) + '</span>' +
+      '<span class="kosakata__id">' + esc(v.id) + '</span></div>' +
+      tombolSimpanHTML(obj) + '</li>';
+  }).join('');
+  return '<section class="kosakata" aria-labelledby="judulKosakata">' +
+    '<div class="kosakata__kepala"><div><span class="eyebrow">Wortschatz</span>' +
+      '<h2 id="judulKosakata">Kosakata penting</h2><p>' + daftar.length + ' kata kunci dari artikel ini. Simpan kata yang ingin kamu ulang.</p></div></div>' +
+    '<ul class="kosakata__daftar">' + butir + '</ul></section>';
+}
+
+function renderKuis(item) {
+  const daftar = item.kuis || [];
+  if (!daftar.length) return '';
+  const huruf = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const soal = daftar.map(function (q, indeks) {
+    const pilihan = q.pilihan.map(function (p, i) {
+      return '<button type="button" class="pilihan" data-pilihan="' + i + '">' +
+        '<span class="pilihan__huruf" aria-hidden="true">' + (huruf[i] || String(i + 1)) + '</span>' +
+        '<span>' + esc(p) + '</span></button>';
+    }).join('');
+    return '<li class="soal" data-soal="' + indeks + '" data-jawaban="' + q.jawaban + '">' +
+      '<p class="soal__tanya"><span class="soal__nomor" aria-hidden="true">' + (indeks + 1) + '</span><span>' + esc(q.tanya) + '</span></p>' +
+      '<div class="soal__pilihan">' + pilihan + '</div>' +
+      '<p class="soal__umpan" role="status" aria-live="polite"></p></li>';
+  }).join('');
+  return '<section class="kuis" data-kuis aria-labelledby="judulKuis">' +
+    '<div class="kuis__kepala"><div><span class="eyebrow">Verständnis</span>' +
+      '<h2 id="judulKuis">Kuis singkat</h2><p>Jawab ' + daftar.length + ' pertanyaan tentang isi teks dan kosakata. Pilih jawaban yang menurutmu benar.</p></div>' +
+      '<span class="kuis__skor" data-skor>0 / ' + daftar.length + ' benar</span></div>' +
+    '<ol class="kuis__daftar">' + soal + '</ol>' +
+    '<div class="kuis__kaki">' +
+      '<button type="button" class="tombol tombol--hantu tombol--kecil" data-aksi="ulang-kuis">Ulangi kuis</button>' +
+      '<p class="kuis__selesai" data-selesai hidden>' + ikon('centang') + '<span><strong>Sehr gut!</strong> Semua jawaban benar.</span></p>' +
+    '</div></section>';
+}
+
+function renderArtikel(item) {
+  state.itemAktif = item;
+  hentikanSuara(true);
+  tutupTooltip();
+
+  const teks = ambilTeks(item, state.level);
+  const paragraf = teks.split(/\n\s*\n/).map(function (p) {
+    return p.replace(/\s*\n\s*/g, ' ').trim();
+  }).filter(Boolean);
+  const terjemahan = Array.isArray(item.terjemahan_id) ? item.terjemahan_id : [];
+  const info = labelKategori(item.kategori);
+  const sudahDibaca = state.dibaca.has(item.id);
+  const isi = paragraf.map(function (p, i) { return renderParagraf(p, terjemahan[i] || '', i); }).join('');
+  const adaTerjemahan = paragraf.some(function (p, i) { return Boolean(terjemahan[i]); });
+
+  dom.konten.innerHTML = '<article class="artikel">' +
+    '<nav class="remah" aria-label="Jejak navigasi">' +
+      '<a href="#/tab/startseite" data-tab-link>Startseite</a><span class="remah__pisah" aria-hidden="true">/</span>' +
+      '<a href="#/tab/' + encodeURIComponent(item.kategori) + '" data-tab-link>' + esc(info.de) + '</a><span class="remah__pisah" aria-hidden="true">/</span>' +
+      '<span aria-current="page">Artikel</span>' +
+    '</nav>' +
+    '<header class="artikel__kepala">' +
+      '<div class="artikel__meta">' +
+        '<a class="chip-kategori" href="#/tab/' + encodeURIComponent(item.kategori) + '" data-tab-link>' + esc(info.de) + '</a>' +
+        '<span class="level-chip">Level ' + state.level + '</span>' +
+        '<span class="status-baca">' + ikon('centang') + ' Sudah dibaca</span>' +
+        '<time datetime="' + esc(item.tanggal) + '">' + esc(formatTanggal(item.tanggal)) + '</time>' +
+        '<span aria-hidden="true">·</span>' +
+        '<span>' + ikon('jam') + ' ± ' + waktuBaca(teks) + ' menit baca</span>' +
+      '</div>' +
+      '<h1 class="artikel__judul">' + renderKata(item.judul) + '</h1>' +
+      '<p class="artikel__petunjuk">' + ikon('info') + '<span>Klik kata mana pun untuk melihat arti, artikel (der/die/das), dan bentuk dasar kata kerja.</span></p>' +
+    '</header>' +
+    '<figure class="artikel__gambar"><img src="' + esc(gambarUrl(item.gambar, item.judul)) + '" alt="Ilustrasi berita: ' + esc(item.judul) + '" width="1200" height="675"></figure>' +
+    renderPemutar() +
+    renderTombolTerjemahan(adaTerjemahan) +
+    '<div class="artikel__isi">' + isi + '</div>' +
+    renderKosakata(item) +
+    renderKuis(item) +
+    '<footer class="artikel__kaki">' +
+      '<a class="tombol tombol--hantu" href="#/tab/' + encodeURIComponent(item.kategori) + '" data-tab-link>' + ikon('panah-kiri') + ' Berita ' + esc(info.de) + ' lainnya</a>' +
+      '<a class="tombol tombol--utama" href="#/tab/startseite" data-tab-link>Semua berita ' + ikon('panah-kanan') + '</a>' +
+    '</footer>' +
+  '</article>';
+
+  perbaruiUIPemutar();
+  perbaruiNavigasi(item.kategori);
+}
+
+function renderTidakDitemukan() {
+  state.itemAktif = null;
+  dom.konten.innerHTML = '<div class="galat"><h1>Artikel tidak ditemukan</h1>' +
+    '<p>Berita yang kamu cari tidak ada atau sudah dihapus dari <code>data/berita.json</code>.</p>' +
+    '<a class="tombol tombol--utama" href="#/tab/startseite" data-tab-link>Kembali ke Startseite</a></div>';
+}
+
+/* ---------- 10. Halaman Meine Wörter ---------- */
+
+function kartuHafalanHTML(w) {
+  const meta = w.artikel ? 'Kata benda · artikel: ' + w.artikel : (w.dasar ? 'Kata kerja · bentuk dasar: ' + w.dasar : 'Kosakata');
+  return '<p class="kartu-hafalan__label">Apa arti kata ini?</p>' +
+    '<p class="kartu-hafalan__de">' + esc(w.de) + '</p>' +
+    '<p class="kartu-hafalan__meta">' + esc(meta) + '</p>' +
+    '<p class="kartu-hafalan__arti" id="artiKartu" hidden>' + esc(w.arti) + '</p>' +
+    (w.judul ? '<p class="kartu-hafalan__sumber">Dari berita: ' + esc(w.judul) + '</p>' : '');
+}
+
+function daftarKataHTML(daftar) {
+  return daftar.map(function (w) {
+    const sumber = w.artikelId
+      ? '<a class="kata-item__sumber" href="#/artikel/' + encodeURIComponent(w.artikelId) + '" title="Buka artikel asal">' + esc(w.judul || 'Buka artikel') + '</a>'
+      : '<span class="kata-item__sumber">Kosakata pribadi</span>';
+    return '<li class="kata-item">' +
+      '<div><p class="kata-item__de">' + esc(w.de) + '</p><p class="kata-item__arti">' + esc(w.arti) + '</p></div>' +
+      '<div class="kata-item__kaki">' + sumber +
+        '<button type="button" class="tombol-hapus" data-aksi="hapus-kata" data-key="' + esc(w.key) + '" aria-label="Hapus ' + esc(w.de) + ' dari kosakata">' + ikon('sampah') + ' Hapus</button>' +
+      '</div></li>';
+  }).join('');
+}
+
+function renderWoerter() {
+  state.itemAktif = null;
+  hentikanSuara(true);
+  tutupTooltip();
+
+  const kepala = '<nav class="remah" aria-label="Jejak navigasi">' +
+    '<a href="#/tab/startseite" data-tab-link>Startseite</a><span class="remah__pisah" aria-hidden="true">/</span>' +
+    '<span aria-current="page">Meine Wörter</span></nav>';
+
+  if (!state.kata.length) {
+    dom.konten.innerHTML = '<section class="halaman-kata">' + kepala +
+      '<header class="halaman-kata__kepala"><div><span class="eyebrow">Meine Wörter</span><h1>Kosakata saya</h1>' +
+      '<p>Kumpulan kata pilihanmu sendiri. Simpan kata dari artikel, lalu ulangi di sini sampai hafal.</p></div></header>' +
+      '<div class="kosong">' +
+      '<h2>Belum ada kata tersimpan</h2>' +
+      '<p>Buka sebuah berita, klik kata mana pun, lalu tekan <strong>Simpan kata</strong>. Kamu juga bisa menyimpan kata dari kotak kosakata di akhir artikel.</p>' +
+      '<a class="tombol tombol--utama" href="#/tab/startseite" data-tab-link>Jelajahi berita ' + ikon('panah-kanan') + '</a></div></section>';
+    return;
+  }
+
+  if (state.indeksKartu < 0 || state.indeksKartu >= state.kata.length) state.indeksKartu = 0;
+  const w = state.kata[state.indeksKartu];
+  const daftar = state.kata.slice().sort(function (a, b) { return (b.disimpanPada || 0) - (a.disimpanPada || 0); });
+
+  dom.konten.innerHTML = '<section class="halaman-kata">' + kepala +
+    '<header class="halaman-kata__kepala"><div><span class="eyebrow">Meine Wörter</span><h1>Kosakata saya</h1>' +
+    '<p>' + state.kata.length + ' kata tersimpan. Mulai dengan menebak artinya, lalu buka jawaban dan tandai kata yang sudah hafal.</p></div></header>' +
+    '<section class="latihan" aria-label="Latihan mengulang kosakata">' +
+      '<div class="latihan__atas"><span class="eyebrow">Latihan mengulang</span><span class="latihan__nomor">' + (state.indeksKartu + 1) + ' / ' + state.kata.length + '</span></div>' +
+      '<div class="kartu-hafalan" id="kartuHafalan">' + kartuHafalanHTML(w) + '</div>' +
+      '<div class="latihan__aksi">' +
+        '<button type="button" class="tombol tombol--utama" data-aksi="tampilkan-arti" aria-controls="artiKartu" aria-expanded="false">Tampilkan arti</button>' +
+        '<button type="button" class="tombol tombol--hantu" data-aksi="kartu-berikut">Berikutnya ' + ikon('panah-kanan') + '</button>' +
+        '<button type="button" class="tombol tombol--hantu" data-aksi="hafal-hapus">Sudah hafal · hapus</button>' +
+      '</div>' +
+      '<p class="latihan__tips">Kata yang sudah hafal bisa dihapus dari daftar. Urutan kartu mengikuti kata yang paling baru disimpan.</p>' +
+    '</section>' +
+    '<section aria-labelledby="judulDaftarKata">' +
+      '<div class="daftar-kata__kepala"><h2 id="judulDaftarKata">Semua kata tersimpan</h2><span>' + daftar.length + ' kata</span></div>' +
+      '<ul class="daftar-kata__isi">' + daftarKataHTML(daftar) + '</ul>' +
+    '</section></section>';
+}
+
+
+/* ---------- 11. Simpan kata & Meine Wörter ---------- */
+
+function simpanDaftarKata() {
+  tulisPenyimpanan(KUNCI_SIMPAN.kata, JSON.stringify(state.kata));
+}
+
+function perbaruiTombolKata(kunci) {
+  const ada = kataTersimpan(kunci);
+  document.querySelectorAll('.tombol-simpan[data-simpan-key]').forEach(function (tombol) {
+    if (tombol.dataset.simpanKey !== kunci) return;
+    tombol.classList.toggle('tersimpan', ada);
+    tombol.setAttribute('aria-pressed', String(ada));
+    tombol.title = ada ? 'Klik untuk menghapus dari Meine Wörter' : 'Simpan ke Meine Wörter';
+    const label = tombol.querySelector('.tombol-simpan__teks');
+    if (label) label.textContent = ada ? 'Tersimpan' : 'Simpan kata';
+  });
+}
+
+function hapusKata(kunci, tampilPesan) {
+  const indeks = state.kata.findIndex(function (w) { return w.key === kunci; });
+  if (indeks === -1) return;
+  const dihapus = state.kata.splice(indeks, 1)[0];
+  if (state.indeksKartu >= state.kata.length) state.indeksKartu = Math.max(0, state.kata.length - 1);
+  simpanDaftarKata();
+  perbaruiTombolKata(kunci);
+  perbaruiProgres();
+  if (state.rute.nama === 'woerter') renderWoerter();
+  if (tampilPesan !== false) tampilToast('Dihapus dari Meine Wörter: ' + dihapus.de);
+}
+
+function toggleKata(obj) {
+  if (!obj || !obj.key) return;
+  const ada = state.kata.find(function (w) { return w.key === obj.key; });
+  if (ada) {
+    hapusKata(obj.key);
+    return;
+  }
+  state.kata.unshift({
+    key: obj.key,
+    de: obj.de,
+    artikel: obj.artikel || '',
+    arti: obj.arti,
+    dasar: obj.dasar || '',
+    artikelId: obj.artikelId || '',
+    judul: obj.judul || '',
+    disimpanPada: Date.now()
+  });
+  simpanDaftarKata();
+  perbaruiTombolKata(obj.key);
+  perbaruiProgres();
+  tampilToast('Kata disimpan: ' + obj.de);
+}
+
+function objekDariDataset(dataset) {
+  if (!dataset || !dataset.simpanKey) return null;
+  return {
+    key: dataset.simpanKey,
+    de: dataset.de || dataset.simpanKey,
+    artikel: dataset.artikel || '',
+    arti: dataset.arti || '',
+    dasar: dataset.dasar || '',
+    artikelId: dataset.artikelId || '',
+    judul: dataset.judul || ''
+  };
+}
+
+/* ---------- 12. Tooltip arti kata ---------- */
+
+function posisikanTooltip(tombol) {
+  if (!tombol || dom.tooltip.hidden) return;
+  if (window.innerWidth <= 640) {
+    dom.tooltip.style.left = '';
+    dom.tooltip.style.top = '';
+    return;
+  }
+  const kotak = tombol.getBoundingClientRect();
+  const lebar = dom.tooltip.offsetWidth;
+  const tinggi = dom.tooltip.offsetHeight;
+  const tepi = 12;
+  let kiri = kotak.left + kotak.width / 2 - lebar / 2;
+  kiri = Math.max(tepi, Math.min(kiri, window.innerWidth - lebar - tepi));
+  let atas = kotak.top - tinggi - 10;
+  if (atas < tepi) atas = Math.min(window.innerHeight - tinggi - tepi, kotak.bottom + 10);
+  dom.tooltip.style.left = Math.round(kiri) + 'px';
+  dom.tooltip.style.top = Math.round(atas) + 'px';
+}
+
+function bukaTooltip(tombol) {
+  if (!tombol) return;
+  if (state.tooltip && state.tooltip.tombol === tombol) {
+    tutupTooltip();
+    return;
+  }
+  const kata = tombol.dataset.kata || '';
+  const entri = cariKamus(kata);
+  const obj = buatObjekKata(kata, entri);
+  state.tooltip = { obj: obj, tombol: tombol };
+
+  document.querySelectorAll('.kata--aktif').forEach(function (el) { el.classList.remove('kata--aktif'); });
+  tombol.classList.add('kata--aktif');
+
+  dom.tooltipJudul.textContent = kata;
+  dom.tooltipMeta.textContent = metaKata(entri, kata);
+  dom.tooltipArti.textContent = entri.arti;
+  dom.tooltipSimpan.dataset.simpanKey = obj.key;
+  perbaruiTombolKata(obj.key);
+
+  dom.tooltip.hidden = false;
+  posisikanTooltip(tombol);
+}
+
+function tutupTooltip() {
+  if (!dom.tooltip || dom.tooltip.hidden) return;
+  dom.tooltip.hidden = true;
+  if (state.tooltip && state.tooltip.tombol) state.tooltip.tombol.classList.remove('kata--aktif');
+  state.tooltip = null;
+}
+
+/* ---------- 13. Terjemahan: satu tombol untuk seluruh artikel ---------- */
+
+function toggleTerjemahanSemua(tombol) {
+  const wadah = tombol.closest('.artikel') || document;
+  const daftar = wadah.querySelectorAll('.paragraf__id');
+  if (!daftar.length) return;
+  const akanTampil = daftar[0].hidden;
+  daftar.forEach(function (el) { el.hidden = !akanTampil; });
+  tombol.setAttribute('aria-expanded', String(akanTampil));
+  tombol.classList.toggle('aktif', akanTampil);
+  const label = tombol.querySelector('span');
+  if (label) label.textContent = akanTampil ? 'Sembunyikan terjemahan bahasa Indonesia' : 'Tampilkan terjemahan bahasa Indonesia';
+}
+
+/* ---------- 14. Kuis mini ---------- */
+
+function perbaruiSkorKuis(kuis) {
+  const total = kuis.querySelectorAll('.soal').length;
+  const benar = kuis.querySelectorAll('.soal--benar').length;
+  const skor = kuis.querySelector('[data-skor]');
+  if (skor) skor.textContent = benar + ' / ' + total + ' benar';
+  const selesai = kuis.querySelector('[data-selesai]');
+  if (selesai) selesai.hidden = benar !== total || total === 0;
+}
+
+function jawabKuis(tombol) {
+  const soal = tombol.closest('.soal');
+  const kuis = tombol.closest('.kuis');
+  if (!soal || !kuis || soal.classList.contains('soal--benar')) return;
+
+  const pilihan = Number(tombol.dataset.pilihan);
+  const jawaban = Number(soal.dataset.jawaban);
+  const umpan = soal.querySelector('.soal__umpan');
+
+  if (pilihan === jawaban) {
+    tombol.classList.remove('pilihan--salah');
+    tombol.classList.add('pilihan--benar');
+    soal.classList.add('soal--benar');
+    soal.querySelectorAll('.pilihan').forEach(function (b) { b.disabled = true; });
+    if (umpan) {
+      umpan.textContent = 'Richtig! Jawabanmu benar.';
+      umpan.className = 'soal__umpan soal__umpan--benar';
+    }
+    perbaruiSkorKuis(kuis);
+  } else {
+    tombol.classList.add('pilihan--salah');
+    tombol.disabled = true;
+    if (umpan) {
+      umpan.textContent = 'Noch nicht richtig. Coba pilihan lain.';
+      umpan.className = 'soal__umpan soal__umpan--salah';
+    }
+    soal.classList.remove('soal--goyang');
+    void soal.offsetWidth;
+    soal.classList.add('soal--goyang');
+  }
+}
+
+function ulangiKuis(kuis) {
+  if (!kuis) return;
+  kuis.querySelectorAll('.soal').forEach(function (soal) {
+    soal.classList.remove('soal--benar', 'soal--goyang');
+    soal.querySelectorAll('.pilihan').forEach(function (b) {
+      b.disabled = false;
+      b.classList.remove('pilihan--salah', 'pilihan--benar');
+    });
+    const umpan = soal.querySelector('.soal__umpan');
+    if (umpan) { umpan.textContent = ''; umpan.className = 'soal__umpan'; }
+  });
+  perbaruiSkorKuis(kuis);
+  const pertama = kuis.querySelector('.pilihan');
+  if (pertama) pertama.focus({ preventScroll: true });
+}
+
+/* ---------- 15. Tombol dengar (Web Speech API) ---------- */
+
+function dukunganSuara() {
+  return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+}
+
+function pilihSuaraJerman() {
+  if (!dukunganSuara()) return null;
+  const daftar = window.speechSynthesis.getVoices() || [];
+  return daftar.find(function (v) { return String(v.lang || '').toLowerCase() === 'de-de'; }) ||
+    daftar.find(function (v) { return String(v.lang || '').toLowerCase().indexOf('de') === 0; }) || null;
+}
+
+function perbaruiUIPemutar() {
+  const wadah = document.querySelector('.pemutar');
+  if (!wadah) return;
+
+  wadah.querySelectorAll('[data-suara]').forEach(function (tombol) {
+    const jenis = tombol.dataset.suara;
+    if (jenis === 'berhenti') {
+      tombol.hidden = !state.suara.aktif;
+      return;
+    }
+    const aktif = state.suara.aktif && state.suara.jenis === jenis;
+    tombol.classList.toggle('sedang-bicara', aktif);
+    tombol.setAttribute('aria-pressed', String(aktif));
+    const label = tombol.querySelector('.tombol__teks');
+    if (label) {
+      if (jenis === 'judul') label.textContent = aktif ? 'Judul diputar…' : 'Dengarkan judul';
+      else label.textContent = aktif ? 'Artikel diputar…' : 'Dengarkan artikel';
+    }
+  });
+
+  wadah.querySelectorAll('[data-kecepatan]').forEach(function (tombol) {
+    const aktif = tombol.dataset.kecepatan === state.suara.kecepatan;
+    tombol.classList.toggle('aktif', aktif);
+    tombol.setAttribute('aria-pressed', String(aktif));
+  });
+
+  const status = wadah.querySelector('#statusSuara');
+  if (status) {
+    status.classList.toggle('sedang', state.suara.aktif);
+    status.textContent = state.suara.aktif
+      ? 'Sedang membacakan ' + (state.suara.jenis === 'judul' ? 'judul' : 'artikel') + ' dalam bahasa Jerman…'
+      : 'Pilih judul atau artikel untuk mulai mendengar.';
+  }
+}
+
+function hentikanSuara() {
+  if (dukunganSuara()) {
+    try { window.speechSynthesis.cancel(); } catch (galat) { /* abaikan */ }
+  }
+  state.suara.aktif = false;
+  state.suara.jenis = null;
+  state.suara.teks = '';
+  state.suara.ucapan = null;
+  perbaruiUIPemutar();
+}
+
+function putarSuara(jenis) {
+  if (!dukunganSuara()) {
+    tampilToast('Browser ini tidak mendukung fitur suara. Coba Chrome, Edge, atau Safari terbaru.');
+    return;
+  }
+  const item = state.itemAktif;
+  if (!item) return;
+
+  const teks = jenis === 'judul'
+    ? item.judul
+    : ambilTeks(item, state.level).replace(/\s*\n+\s*/g, ' ').trim();
+  if (!teks) return;
+
+  // Hentikan bacaan sebelumnya tanpa memperbarui UI dulu.
+  try { window.speechSynthesis.cancel(); } catch (galat) { /* abaikan */ }
+
+  const ucapan = new window.SpeechSynthesisUtterance(teks);
+  ucapan.lang = 'de-DE';
+  ucapan.rate = KECEPATAN_SUARA[state.suara.kecepatan] || 1;
+  ucapan.pitch = 1;
+  const suara = pilihSuaraJerman();
+  if (suara) ucapan.voice = suara;
+
+  state.suara.aktif = true;
+  state.suara.jenis = jenis;
+  state.suara.teks = teks;
+  state.suara.ucapan = ucapan;
+
+  const selesai = function () {
+    if (state.suara.ucapan !== ucapan) return;
+    state.suara.aktif = false;
+    state.suara.jenis = null;
+    state.suara.teks = '';
+    state.suara.ucapan = null;
+    perbaruiUIPemutar();
+  };
+  ucapan.onend = selesai;
+  ucapan.onerror = function (peristiwa) {
+    if (state.suara.ucapan !== ucapan) return;
+    const kode = peristiwa && peristiwa.error ? peristiwa.error : '';
+    selesai();
+    if (kode && kode !== 'interrupted' && kode !== 'canceled') {
+      tampilToast('Suara tidak dapat diputar. Coba lagi atau periksa pengaturan suara browser.');
+    }
+  };
+
+  window.speechSynthesis.speak(ucapan);
+  perbaruiUIPemutar();
+}
+
+function tanganiTombolSuara(jenis) {
+  if (jenis === 'berhenti') {
+    hentikanSuara();
+    return;
+  }
+  if (jenis !== 'judul' && jenis !== 'artikel') return;
+  if (state.suara.aktif && state.suara.jenis === jenis) {
+    hentikanSuara();
+    return;
+  }
+  putarSuara(jenis);
+}
+
+function aturKecepatan(nilai) {
+  if (nilai !== 'normal' && nilai !== 'lambat') return;
+  const sedangAktif = state.suara.aktif;
+  const jenis = state.suara.jenis;
+  state.suara.kecepatan = nilai;
+  tulisPenyimpanan(KUNCI_SIMPAN.kecepatan, nilai);
+  if (sedangAktif && jenis) {
+    putarSuara(jenis);
+  } else {
+    perbaruiUIPemutar();
+  }
+  tampilToast('Kecepatan suara: ' + (nilai === 'lambat' ? 'lambat' : 'normal') + '.');
+}
+
+
+/* ---------- 16. Tema, level, menu, pencarian ---------- */
+
+let timerToast = null;
+
+function tampilToast(pesan) {
+  if (!dom.toast) return;
+  dom.toast.textContent = pesan;
+  dom.toast.classList.add('tampil');
+  window.clearTimeout(timerToast);
+  timerToast = window.setTimeout(function () { dom.toast.classList.remove('tampil'); }, 2800);
+}
+
+function aturTema(tema, simpan) {
+  state.tema = tema === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = state.tema;
+  if (simpan !== false) tulisPenyimpanan(KUNCI_SIMPAN.tema, state.tema);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', state.tema === 'dark' ? '#121212' : '#ffffff');
+  if (dom.tombolTema) {
+    const label = state.tema === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+    dom.tombolTema.setAttribute('aria-label', label);
+    dom.tombolTema.title = state.tema === 'dark' ? 'Mode terang' : 'Mode gelap';
+  }
+}
+
+function perbaruiLevel() {
+  document.querySelectorAll('.level-btn').forEach(function (tombol) {
+    const aktif = tombol.dataset.level === state.level;
+    tombol.classList.toggle('aktif', aktif);
+    tombol.setAttribute('aria-pressed', String(aktif));
+  });
+}
+
+function aturLevel(level) {
+  if (LEVEL_VALID.indexOf(level) === -1) return;
+  if (state.level === level) return;
+  state.level = level;
+  tulisPenyimpanan(KUNCI_SIMPAN.level, level);
+  perbaruiLevel();
+  hentikanSuara();
+  tutupTooltip();
+
+  const posisi = window.scrollY;
+  if (state.rute.nama === 'artikel' && state.itemAktif) {
+    renderArtikel(state.itemAktif);
+  } else if (state.rute.nama === 'katalog') {
+    renderKatalog(state.rute.slug);
+  }
+  window.scrollTo(0, posisi);
+  perbaruiProgres();
+  const keterangan = {
+    A1: 'Kalimat pendek, hanya Präsens.',
+    A2: 'Kalimat lebih panjang, boleh Perfekt.',
+    B1: 'Kalimat lebih kompleks dengan berbagai kala.'
+  }[level];
+  tampilToast('Level ' + level + ' aktif. ' + keterangan);
+}
+
+const mediaHp = window.matchMedia('(max-width: 1023px)');
+let fokusSebelumMenu = null;
+
+function menuHpAktif() { return mediaHp.matches; }
+
+function terapkanStatusMenu() {
+  const hp = menuHpAktif();
+  const terbuka = hp ? document.body.classList.contains('sidebar-buka') : !state.menuCiut;
+  if (dom.appShell) dom.appShell.classList.toggle('sidebar-ciut', !hp && state.menuCiut);
+  if (dom.sidebar) {
+    dom.sidebar.inert = !terbuka;
+    dom.sidebar.setAttribute('aria-hidden', String(!terbuka));
+  }
+  if (dom.tombolMenu) dom.tombolMenu.setAttribute('aria-expanded', String(terbuka));
+  if (dom.overlay) dom.overlay.setAttribute('aria-hidden', String(!(hp && terbuka)));
+  if (dom.tutupSidebar) dom.tutupSidebar.setAttribute('aria-label', hp ? 'Tutup menu' : (state.menuCiut ? 'Buka sidebar' : 'Ciutkan sidebar'));
+}
+
+function bukaMenuHp() {
+  fokusSebelumMenu = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  document.body.classList.add('sidebar-buka');
+  terapkanStatusMenu();
+  window.setTimeout(function () {
+    const target = dom.sidebar ? (dom.sidebar.querySelector('.nav-item.aktif') || dom.sidebar.querySelector('.nav-item')) : null;
+    if (target) target.focus({ preventScroll: true });
+  }, 200);
+}
+
+function tutupMenuHp(kembalikanFokus) {
+  const tadiTerbuka = document.body.classList.contains('sidebar-buka');
+  document.body.classList.remove('sidebar-buka');
+  terapkanStatusMenu();
+  if (kembalikanFokus !== false && tadiTerbuka && fokusSebelumMenu) {
+    fokusSebelumMenu.focus({ preventScroll: true });
+  }
+  if (kembalikanFokus !== false) fokusSebelumMenu = null;
+}
+
+function toggleMenu() {
+  if (menuHpAktif()) {
+    if (document.body.classList.contains('sidebar-buka')) tutupMenuHp(true);
+    else bukaMenuHp();
+  } else {
+    state.menuCiut = !state.menuCiut;
+    tulisPenyimpanan(KUNCI_SIMPAN.menu, state.menuCiut ? '1' : '0');
+    terapkanStatusMenu();
+  }
+}
+
+function perbaruiTinggiTopbar() {
+  if (!dom.topbar) return;
+  document.documentElement.style.setProperty('--topbar-h', dom.topbar.offsetHeight + 'px');
+}
+
+function bukaPanelCari() {
+  state.cariTerbuka = true;
+  dom.panelCari.hidden = false;
+  dom.tombolCari.setAttribute('aria-expanded', 'true');
+  perbaruiTinggiTopbar();
+  window.setTimeout(function () { dom.inputCari.focus(); }, 30);
+}
+
+/** Tutup panel cari dan kosongkan kueri. render=true menggambar ulang katalog. */
+function tutupCariLengkap(render) {
+  if (!state.cariTerbuka && !state.pencarian && dom.panelCari.hidden) return;
+  state.cariTerbuka = false;
+  state.pencarian = '';
+  dom.inputCari.value = '';
+  dom.panelCari.hidden = true;
+  dom.tombolCari.setAttribute('aria-expanded', 'false');
+  dom.hapusCari.hidden = true;
+  perbaruiTinggiTopbar();
+  if (render && state.rute.nama === 'katalog') renderKatalog(state.rute.slug);
+}
+
+function tanganiInputCari() {
+  state.pencarian = dom.inputCari.value;
+  dom.hapusCari.hidden = dom.inputCari.value.length === 0;
+  if (state.rute.nama !== 'katalog') {
+    if (window.location.hash !== '#/tab/startseite') {
+      window.location.hash = '#/tab/startseite';
+      return;
+    }
+  }
+  renderKatalog(state.rute.slug);
+}
+
+/* ---------- 17. Navigasi & rute ---------- */
+
+function renderNavigasi() {
+  dom.navKategori.innerHTML = KATEGORI.map(function (k) {
+    return '<a class="nav-item" href="#/tab/' + k.slug + '" data-slug="' + k.slug + '" data-tab-link>' +
+      '<span class="nav-teks"><span class="nav-de">' + esc(k.de) + '</span><span class="nav-id">' + esc(k.id) + '</span></span></a>';
+  }).join('');
+}
+
+function perbaruiNavigasi(aktif) {
+  dom.navKategori.querySelectorAll('.nav-item').forEach(function (tautan) {
+    const ini = tautan.dataset.slug === aktif;
+    tautan.classList.toggle('aktif', ini);
+    if (ini) tautan.setAttribute('aria-current', 'page');
+    else tautan.removeAttribute('aria-current');
+  });
+  const kataAktif = aktif === 'woerter';
+  dom.navWoerter.classList.toggle('aktif', kataAktif);
+  if (kataAktif) dom.navWoerter.setAttribute('aria-current', 'page');
+  else dom.navWoerter.removeAttribute('aria-current');
+}
+
+function amanDecode(teks) {
+  try { return decodeURIComponent(teks); } catch (galat) { return teks; }
+}
+
+function bacaRute() {
+  const hash = window.location.hash.replace(/^#\/?/, '');
+  const bagian = hash.split('/').filter(Boolean);
+  if (bagian[0] === 'artikel' && bagian[1]) return { nama: 'artikel', id: amanDecode(bagian[1]), slug: null };
+  if (bagian[0] === 'woerter') return { nama: 'woerter', slug: null, id: null };
+  if (bagian[0] === 'tab' && bagian[1] && PETA_KATEGORI[bagian[1]]) return { nama: 'katalog', slug: bagian[1], id: null };
+  return { nama: 'katalog', slug: 'startseite', id: null };
+}
+
+function tanganiRute() {
+  if (!state.berita.length) return;
+
+  const rute = bacaRute();
+  state.rute = rute;
+  hentikanSuara();
+  tutupTooltip();
+  if (menuHpAktif()) {
+    document.body.classList.remove('sidebar-buka');
+    terapkanStatusMenu();
+  }
+
+  if (rute.nama === 'artikel') {
+    const item = state.berita.find(function (it) { return it.id === rute.id; });
+    if (!item) {
+      renderTidakDitemukan();
+      perbaruiNavigasi('');
+      document.title = 'Artikel tidak ditemukan — Nachrichteniseu';
+      window.scrollTo(0, 0);
+      return;
+    }
+    const baru = !state.dibaca.has(item.id);
+    if (baru) {
+      state.dibaca.add(item.id);
+      tulisPenyimpanan(KUNCI_SIMPAN.dibaca, JSON.stringify(Array.from(state.dibaca)));
+    }
+    renderArtikel(item);
+    perbaruiProgres();
+    document.title = item.judul + ' — Nachrichteniseu';
+    if (baru) tampilToast('Artikel ditandai sudah dibaca.');
+  } else if (rute.nama === 'woerter') {
+    renderWoerter();
+    perbaruiProgres();
+    perbaruiNavigasi('woerter');
+    document.title = 'Meine Wörter — Nachrichteniseu';
+  } else {
+    renderKatalog(rute.slug);
+    perbaruiProgres();
+    perbaruiNavigasi(rute.slug);
+    document.title = rute.slug === 'startseite'
+      ? 'Nachrichteniseu — Berita Jerman Sederhana | Niseulernen'
+      : labelKategori(rute.slug).de + ' — Nachrichteniseu';
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 18. Penanganan peristiwa ---------- */
+
+function tanganiAksi(tombol) {
+  const aksi = tombol.dataset.aksi;
+  if (!aksi) return;
+
+  if (aksi === 'hapus-cari') {
+    state.pencarian = '';
+    dom.inputCari.value = '';
+    dom.hapusCari.hidden = true;
+    renderKatalog(state.rute.slug);
+    dom.inputCari.focus();
+    return;
+  }
+  if (aksi === 'ulang-kuis') {
+    ulangiKuis(tombol.closest('.kuis'));
+    return;
+  }
+  if (aksi === 'tampilkan-arti') {
+    const arti = document.getElementById('artiKartu');
+    if (!arti) return;
+    const akanTampil = arti.hidden;
+    arti.hidden = !akanTampil;
+    tombol.setAttribute('aria-expanded', String(akanTampil));
+    tombol.textContent = akanTampil ? 'Sembunyikan arti' : 'Tampilkan arti';
+    return;
+  }
+  if (aksi === 'kartu-berikut') {
+    if (state.kata.length) state.indeksKartu = (state.indeksKartu + 1) % state.kata.length;
+    renderWoerter();
+    return;
+  }
+  if (aksi === 'hafal-hapus') {
+    const w = state.kata[state.indeksKartu];
+    if (w) hapusKata(w.key);
+    return;
+  }
+  if (aksi === 'hapus-kata') {
+    hapusKata(tombol.dataset.key || '');
+  }
+}
+
+function tanganiKlikKonten(peristiwa) {
+  const target = peristiwa.target instanceof Element ? peristiwa.target : null;
+  if (!target) return;
+
+  const pilihan = target.closest('.pilihan');
+  if (pilihan) { jawabKuis(pilihan); return; }
+
+  const terjemahan = target.closest('[data-terjemahan-semua]');
+  if (terjemahan) { toggleTerjemahanSemua(terjemahan); return; }
+
+  const suara = target.closest('[data-suara]');
+  if (suara) { tanganiTombolSuara(suara.dataset.suara); return; }
+
+  const kecepatan = target.closest('[data-kecepatan]');
+  if (kecepatan) { aturKecepatan(kecepatan.dataset.kecepatan); return; }
+
+  const simpan = target.closest('.tombol-simpan[data-simpan-key]');
+  if (simpan) {
+    const obj = objekDariDataset(simpan.dataset);
+    if (obj) toggleKata(obj);
+    return;
+  }
+
+  const aksi = target.closest('[data-aksi]');
+  if (aksi) { tanganiAksi(aksi); }
+}
+
+function tanganiKlikGlobal(peristiwa) {
+  const target = peristiwa.target instanceof Element ? peristiwa.target : null;
+  if (!target) return;
+
+  const tombolKata = target.closest('.kata');
+  if (tombolKata) {
+    bukaTooltip(tombolKata);
+    return;
+  }
+
+  if (!dom.tooltip.hidden && !target.closest('#tooltipKata')) tutupTooltip();
+
+  const tautan = target.closest('a[href^="#/"]');
+  if (tautan) {
+    if (menuHpAktif()) tutupMenuHp(false);
+    tutupCariLengkap(false);
+    if (tautan.getAttribute('href') === window.location.hash) {
+      peristiwa.preventDefault();
+      tanganiRute();
+    }
+  }
+}
+
+function tanganiTombolKeyboard(peristiwa) {
+  if (peristiwa.key !== 'Escape') return;
+  if (!dom.tooltip.hidden) {
+    const tombol = state.tooltip && state.tooltip.tombol ? state.tooltip.tombol : null;
+    tutupTooltip();
+    if (tombol) tombol.focus({ preventScroll: true });
+    return;
+  }
+  if (state.cariTerbuka) {
+    tutupCariLengkap(true);
+    dom.tombolCari.focus({ preventScroll: true });
+    return;
+  }
+  if (menuHpAktif() && document.body.classList.contains('sidebar-buka')) {
+    tutupMenuHp(true);
+  }
+}
+
+function tanganiGambarGagal(peristiwa) {
+  const target = peristiwa.target;
+  if (!(target instanceof HTMLImageElement)) return;
+  const wadah = target.closest('.kartu__media, .artikel__gambar');
+  if (wadah) wadah.classList.add('media-gagal');
+}
+
+function pasangPeristiwa() {
+  dom.tombolMenu.addEventListener('click', toggleMenu);
+  dom.tutupSidebar.addEventListener('click', function () {
+    if (menuHpAktif()) tutupMenuHp(true);
+    else toggleMenu();
+  });
+  dom.overlay.addEventListener('click', function () { tutupMenuHp(true); });
+
+  dom.tombolTema.addEventListener('click', function () {
+    aturTema(state.tema === 'dark' ? 'light' : 'dark');
+  });
+
+  document.querySelectorAll('.level-btn').forEach(function (tombol) {
+    tombol.addEventListener('click', function () { aturLevel(tombol.dataset.level); });
+  });
+
+  dom.tombolCari.addEventListener('click', function () {
+    if (state.cariTerbuka) {
+      tutupCariLengkap(true);
+      dom.tombolCari.focus({ preventScroll: true });
+    } else {
+      bukaPanelCari();
+    }
+  });
+
+  dom.hapusCari.addEventListener('click', function () {
+    state.pencarian = '';
+    dom.inputCari.value = '';
+    dom.hapusCari.hidden = true;
+    renderKatalog(state.rute.slug);
+    dom.inputCari.focus();
+  });
+
+  dom.inputCari.addEventListener('input', tanganiInputCari);
+  dom.inputCari.addEventListener('keydown', function (peristiwa) {
+    if (peristiwa.key !== 'Escape') return;
+    peristiwa.preventDefault();
+    peristiwa.stopPropagation();
+    tutupCariLengkap(true);
+    dom.tombolCari.focus({ preventScroll: true });
+  });
+
+  window.addEventListener('hashchange', tanganiRute);
+  document.addEventListener('click', tanganiKlikGlobal);
+  document.addEventListener('keydown', tanganiTombolKeyboard);
+  document.addEventListener('error', tanganiGambarGagal, true);
+  dom.konten.addEventListener('click', tanganiKlikKonten);
+
+  dom.tutupTooltip.addEventListener('click', function () {
+    const tombol = state.tooltip && state.tooltip.tombol ? state.tooltip.tombol : null;
+    tutupTooltip();
+    if (tombol) tombol.focus({ preventScroll: true });
+  });
+
+  dom.tooltipSimpan.addEventListener('click', function () {
+    if (!state.tooltip) return;
+    toggleKata(state.tooltip.obj);
+  });
+
+  window.addEventListener('scroll', function () {
+    if (!dom.tooltip.hidden) tutupTooltip();
+  }, { passive: true });
+
+  window.addEventListener('resize', function () {
+    tutupTooltip();
+    perbaruiTinggiTopbar();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    if (dukunganSuara()) {
+      try { window.speechSynthesis.cancel(); } catch (galat) { /* abaikan */ }
+    }
+  });
+
+  if (typeof ResizeObserver === 'function') {
+    const pengamat = new ResizeObserver(perbaruiTinggiTopbar);
+    pengamat.observe(dom.topbar);
+  }
+
+  const tanganiPerubahanMedia = function () {
+    document.body.classList.remove('sidebar-buka');
+    fokusSebelumMenu = null;
+    terapkanStatusMenu();
+    perbaruiTinggiTopbar();
+  };
+  if (typeof mediaHp.addEventListener === 'function') mediaHp.addEventListener('change', tanganiPerubahanMedia);
+  else if (typeof mediaHp.addListener === 'function') mediaHp.addListener(tanganiPerubahanMedia);
+}
+
+/* ---------- 19. Mulai aplikasi ---------- */
+
+function tampilkanGalatPemuatan(galat) {
+  const pesanFile = galat && (galat.kode === 'fetch-file' || galat.message === 'fetch-file');
+  dom.konten.innerHTML = '<div class="galat"><h1>Berita belum bisa dimuat</h1>' +
+    '<p>' + (pesanFile
+      ? 'Berkas <code>data/berita.json</code> tidak dapat dibaca saat halaman dibuka langsung dari folder (<code>file://</code>).'
+      : 'Terjadi kesalahan saat membaca <code>data/berita.json</code>: ' + esc(galat && galat.message ? galat.message : 'kesalahan tidak diketahui') + '.') + '</p>' +
+    '<p>Gunakan server lokal atau GitHub Pages untuk versi terpisah. Alternatifnya, buka berkas tunggal <code>nachricht.html</code> yang sudah memuat semua data di dalamnya.</p>' +
+    '<button type="button" class="tombol tombol--utama" id="cobaLagi">Coba muat ulang</button></div>';
+  const tombol = document.getElementById('cobaLagi');
+  if (tombol) tombol.addEventListener('click', function () { window.location.reload(); });
+}
+
+async function mulai() {
+  // Tema & level dari penyimpanan lokal.
+  aturTema(state.tema, false);
+  perbaruiLevel();
+  renderNavigasi();
+  pasangPeristiwa();
+  terapkanStatusMenu();
+  perbaruiTinggiTopbar();
+
+  try {
+    const data = await muatBerita();
+    state.berita = normalisasiData(data);
+
+    // Buang id artikel yang sudah tidak ada di data.
+    const idValid = new Set(state.berita.map(function (it) { return it.id; }));
+    let berubah = false;
+    Array.from(state.dibaca).forEach(function (id) {
+      if (!idValid.has(id)) { state.dibaca.delete(id); berubah = true; }
+    });
+    if (berubah) tulisPenyimpanan(KUNCI_SIMPAN.dibaca, JSON.stringify(Array.from(state.dibaca)));
+  } catch (galat) {
+    tampilkanGalatPemuatan(galat);
+    return;
+  }
+
+  perbaruiTinggiTopbar();
+  tanganiRute();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', mulai, { once: true });
+} else {
+  mulai();
+}
+
+</script>
+</body>
+</html>
